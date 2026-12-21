@@ -1,66 +1,92 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Scheda dell'Eroe</title>
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Scheda dell'Eroe (8+ anni)</title>
 <style>
 @font-face { font-family: "Titolo"; src: url("../font/LuckiestGuy.ttf"); }
 @font-face { font-family: "Fredoka"; src: url("../font/Fredoka.ttf"); font-weight: 300 700; }
 @font-face { font-family: "Mano"; src: url("../font/PatrickHand.ttf"); }
 @page { size: A4; margin: 0; }
 html,body{margin:0;padding:0}
-.page{width:210mm;height:297mm;position:relative;overflow:hidden}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page}
+.page:last-child{break-after:auto}
 svg{position:absolute;left:0;top:0;width:210mm;height:297mm}
 .t{font-family:"Titolo";fill:#fff;stroke:#000;stroke-width:1.1;paint-order:stroke}
 .t2{font-family:"Titolo";fill:#fff;stroke:#000;stroke-width:0.7;paint-order:stroke}
-.lab{font-family:"Fredoka";font-weight:600;font-size:4.3px}
-.hint{font-family:"Mano";font-size:3.6px;fill:#444}
-</style></head><body><div class="page"><svg id="s" viewBox="0 0 210 297"></svg></div>
+.lab{font-family:"Fredoka";font-weight:600;font-size:3.9px}
+.sm{font-family:"Fredoka";font-weight:500;font-size:3.2px}
+.hint{font-family:"Mano";font-size:3.4px;fill:#444}
+</style></head><body>
 <script>
 const SZ = {"cornice_eroe": [1024, 1536], "scudo_forza": [283, 314], "drago_mappa": [610, 612], "drago_d20": [554, 583], "forziere1": [263, 234], "nuvola2": [284, 198], "specchio": [287, 416], "scudo_fantasia": [283, 312], "scudo_furbizia": [286, 313], "forziere2": [265, 234], "drago_ride": [601, 577], "forziere3": [268, 234], "nuvola1": [264, 183], "pergamena": [545, 186], "drago_saluta": [546, 617], "cielo": [905, 208], "collana": [922, 128], "medaglia": [216, 225], "cartello": [562, 197]};
-const NS="http://www.w3.org/2000/svg", s=document.getElementById("s");
+const NS="http://www.w3.org/2000/svg"; let s;
+function pagina(){const d=document.createElement("div");d.className="page";document.body.appendChild(d);s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 210 297");d.appendChild(s);}
 function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;s.appendChild(e);return e;}
 function img(n,x,y,w,h){const [W,H]=SZ[n]; if(w&&!h)h=w*H/W; if(h&&!w)w=h*W/H; el("image",{href:"../illustrazioni/elementi/"+n+".png",x,y,width:w,height:h,preserveAspectRatio:"xMidYMid meet"}); return {x,y,w,h};}
 function txt(x,y,t,cls,extra){return el("text",Object.assign({x,y,class:cls||"lab"},extra||{}),t);}
 function riga(x1,x2,y){el("line",{x1,x2,y1:y,y2:y,stroke:"#000","stroke-width":0.35,"stroke-dasharray":"1.2 1.2"});}
+function box(x,y,w,h,r){el("rect",{x,y,width:w,height:h,rx:r===undefined?1.2:r,fill:"#fff",stroke:"#000","stroke-width":0.6});}
+function check(x,y){box(x,y-2.6,3,3,0.6);}
+function campo(x,y,lab,x2,lw){txt(x,y,lab); riga(x+(lw||lab.length*1.9+2),x2,y+0.5);}
+function stelle(x,y,n,r){for(let i=0;i<n;i++){let d="";for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*0.45:r;d+=(k?"L":"M")+(x+i*r*2.4+rr*Math.cos(a)).toFixed(2)+" "+(y+rr*Math.sin(a)).toFixed(2);}el("path",{d:d+"Z",fill:"#fff",stroke:"#000","stroke-width":0.4,"stroke-linejoin":"round"});}}
+function cornice(titolo){const k=287/1536, ox=(210-1024*k)/2; img("cornice_eroe",ox,5,1024*k,287); txt(105,5+190*k,titolo,"t",{"text-anchor":"middle","font-size":titolo.length>16?9.5:10.5});}
 
-// cornice: altezza 287mm centrata
-const k=287/1536, ox=(210-1024*k)/2, oy=5;
-img("cornice_eroe",ox,oy,1024*k,287);
-// titolo sul nastro
-txt(105, oy+190*k, "SCHEDA DELL'EROE", "t", {"text-anchor":"middle","font-size":10.5});
+// ================= FRONTE =================
+pagina(); cornice("SCHEDA DELL'EROE");
+const c=img("cartello",29,65,84);
+campo(38,c.y+11.5,"Nome",104,13); campo(38,c.y+21.5,"Giocatore",104,20);
+const m=img("medaglia",128,61,20);
+txt(138,m.y+m.h+4,"Livello","sm",{"text-anchor":"middle"});
+txt(152,70,"Medaglie"); box(152,72,14,8); txt(168,78,"/ 34","sm");
+txt(152,87,"Titolo","sm"); riga(163,179,87.5);
 
-// nome e giocatore su cartello
-const c=img("cartello",27,62,86);
-txt(40,c.y+11.5,"Mi chiamo",null,{"font-size":4});  riga(62,106,c.y+11.8);
-txt(40,c.y+21.5,"Giocatore",null,{"font-size":3.6}); riga(62,106,c.y+21.8);
-// livello
-const m=img("medaglia",143,64,22);
-txt(154,m.y+m.h+4.5,"Livello",null,{"text-anchor":"middle"});
+// ritratto
+const sp=img("specchio",29,96,null,70);
+txt(sp.x+sp.w/2, sp.y+sp.h*0.62, "il tuo eroe","hint",{"text-anchor":"middle"});
 
-// specchio
-const sp=img("specchio",30,96,null,80);
-txt(sp.x+sp.w/2, sp.y+sp.h*0.62, "disegna qui il tuo eroe","hint",{"text-anchor":"middle"});
+// identita'
+[["Classe",17],["Creatura",19],["Compagno",21],["Urlo di battaglia",33]].forEach(([t,lw],i)=>campo(90,100+i*7.8,t,179,lw));
 
-// chi sono
-const campi=["Classe","Creatura","Compagno","Urlo di battaglia","Ho paura di...","Il mio sogno"];
-campi.forEach((t,i)=>{const y=103+i*8.2; txt(97,y,t,null,{"font-size":3.7}); riga(97+(t.length>12?30:20),182,y+0.5);});
-
-// scudi
-[["scudo_forza","FORZA"],["scudo_furbizia","FURBIZIA"],["scudo_fantasia","FANTASIA"]].forEach(([n,t],i)=>{
-  const r=img(n,99+i*28,148,25);
+// caratteristiche
+[["scudo_forza","FORZA","muscoli, menare"],["scudo_furbizia","FURBIZIA","agilità, trucchi"],["scudo_fantasia","FANTASIA","magia, parlare"]].forEach(([n,t,d],i)=>{
+  const x=90+i*31.5, r=img(n,x+2,131,25);
   txt(r.x+r.w/2, r.y+r.h*0.135, t, "t2", {"text-anchor":"middle","font-size":3.6});
+  txt(x+14.5,164.5,d,"hint",{"text-anchor":"middle","font-size":3});
+  box(x+8.5,166.5,12,7); txt(x+10,172,"+","lab");
 });
-txt(139.5,181.5,"colora una gemma per ogni +1","hint",{"text-anchor":"middle"});
+txt(136,180,"Prova = d20 + bonus  ·  max +4","sm",{"text-anchor":"middle"});
 
-// cuori e stelline
-txt(29,184,"I miei cuori");
-img("collana",27,186,70);
-txt(101,189,"Le mie stelline",null,{"font-size":3.7});
-txt(182,189,"1 stellina = ritiro o +5","hint",{"text-anchor":"end"});
-img("cielo",101,191,null,14);
+// cuori
+txt(29,176,"Cuori"); txt(46,176,"massimi","sm"); box(60,171.5,9,6); txt(72,176,"(5 + livelli)","hint");
+img("collana",27,179,64);
 
-// potere
-const p=img("pergamena",27,200,78);
-txt(39,p.y+p.h*0.42,"Il mio potere speciale"); riga(39,96,p.y+p.h*0.68);
+// stelline
+txt(97,188,"Stelline");
+txt(183,188,"1 = ritiro o +5","hint",{"text-anchor":"end"});
+img("cielo",96,190,null,13);
 
-// tesori
-txt(29,234,"I miei 3 tesori");
-img("forziere1",29,236,22); img("forziere2",55,236,22); img("forziere3",81,236,22);
+// potere speciale
+const p=img("pergamena",27,193,64);
+txt(37,p.y+p.h*0.33,"Potere speciale","sm");
+riga(37,82,p.y+p.h*0.52); riga(37,82,p.y+p.h*0.7);
+txt(29,222,"Usato in questa scena:","sm"); check(66,222); check(71,222); txt(76,222,"(2° dal liv. 5)","hint");
+
+// paura e sogno
+campo(29,232,"Ho paura di",96,24); campo(29,241,"Il mio sogno",96,25);
+txt(29,250,"Ricordati: un'idea buffa vale una stellina!","hint");
+
+// ================= RETRO =================
+pagina(); cornice("ZAINO E POTERI");
+txt(33,72,"I miei 3 tesori attivi"); txt(177,72,"bonus massimo sulla stessa prova: +3","hint",{"text-anchor":"end"});
+["forziere1","forziere2","forziere3"].forEach((n,i)=>{
+  const y=76+i*25; img(n,33,y,22);
+  campo(59,y+5,"Nome",146,12); txt(150,y+5,"Rarità","sm"); stelle(152,y+9,5,1.9);
+  campo(59,y+13,"Effetto",177,15); campo(59,y+20.5,"Bonus a",130,17); txt(134,y+20.5,"+","lab"); box(138,y+16.5,10,6);
+});
+
+txt(33,159,"Nella borsa"); txt(62,159,"oggetti non attivi, cose buffe, ricordi","hint");
+for(let i=0;i<7;i++) riga(33,i<4?177:100,166+i*7);
+
+txt(33,218,"Poteri dei livelli");
+txt(33,226,"Liv. 5","sm"); txt(45,226,"il potere della classe si usa 2 volte per scena","hint");
+campo(33,234,"Liv. 7 da un'altra classe",100,45);
+campo(33,242,"Liv. 10 leggendario",100,36);
+riga(33,100,249);
 </script></body></html>
