@@ -18,11 +18,11 @@ def clean(a):
     for l in border:
         if l != main: A[lab == l, 3] = 0
     return Image.fromarray(A, 'RGBA')
-src = Image.open('originali/02_Elementi.png')
+src = Image.open('originali/02_Elementi_v2.png')
 boxes = {  # x, y, w, h
- 'specchio': (80, 0, 292, 420), 'cartello': (386, 19, 568, 203), 'pergamena': (395, 225, 551, 192),
- 'scudo_forza': (55, 421, 290, 316), 'scudo_furbizia': (366, 421, 291, 319), 'scudo_fantasia': (679, 422, 288, 317),
- 'forziere1': (57, 739, 288, 240), 'forziere2': (373, 739, 271, 240), 'forziere3': (686, 739, 274, 240),
+ 'riquadro': (36, 21, 323, 387), 'cartello': (386, 19, 568, 203), 'pergamena': (395, 225, 551, 192),
+ 'scudo_forza': (56, 421, 289, 316), 'scudo_furbizia': (366, 421, 291, 319), 'scudo_fantasia': (679, 422, 288, 317),
+ 'forziere1': (55, 739, 269, 240), 'forziere2': (373, 739, 271, 240), 'forziere3': (686, 739, 274, 240),
  'cielo': (57, 982, 910, 213), 'collana': (48, 1190, 928, 134),
  'nuvola1': (69, 1326, 270, 189), 'nuvola2': (374, 1327, 290, 203), 'medaglia': (744, 1313, 208, 223)}
 p = 4

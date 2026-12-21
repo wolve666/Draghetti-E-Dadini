@@ -15,7 +15,7 @@ svg{position:absolute;left:0;top:0;width:210mm;height:297mm}
 .hint{font-family:"Mano";font-size:3.4px;fill:#444}
 </style></head><body>
 <script>
-const SZ = {"cornice_eroe": [1024, 1536], "scudo_forza": [283, 314], "drago_mappa": [610, 612], "drago_d20": [554, 583], "forziere1": [263, 234], "nuvola2": [284, 198], "specchio": [287, 416], "scudo_fantasia": [283, 312], "scudo_furbizia": [286, 313], "forziere2": [265, 234], "drago_ride": [601, 577], "forziere3": [268, 234], "nuvola1": [264, 183], "pergamena": [545, 186], "drago_saluta": [546, 617], "cielo": [905, 208], "collana": [922, 128], "medaglia": [216, 225], "cartello": [562, 197]};
+const SZ = {"cartello": [562, 197], "cielo": [904, 207], "collana": [922, 128], "cornice_eroe": [1024, 1536], "drago_d20": [554, 583], "drago_mappa": [610, 612], "drago_ride": [601, 577], "drago_saluta": [546, 617], "forziere1": [263, 235], "forziere2": [265, 234], "forziere3": [268, 235], "medaglia": [216, 224], "nuvola1": [264, 183], "nuvola2": [285, 198], "pergamena": [545, 186], "riquadro": [318, 381], "scudo_fantasia": [282, 312], "scudo_forza": [283, 314], "scudo_furbizia": [285, 313]};
 const NS="http://www.w3.org/2000/svg"; let s;
 function pagina(){const d=document.createElement("div");d.className="page";document.body.appendChild(d);s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 210 297");d.appendChild(s);}
 function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;s.appendChild(e);return e;}
@@ -38,8 +38,8 @@ txt(152,70,"Medaglie"); box(152,72,14,8); txt(168,78,"/ 34","sm");
 txt(152,87,"Titolo","sm"); riga(163,179,87.5);
 
 // ritratto
-const sp=img("specchio",29,96,null,70);
-txt(sp.x+sp.w/2, sp.y+sp.h*0.62, "il tuo eroe","hint",{"text-anchor":"middle"});
+const sp=img("riquadro",29,97,null,68);
+txt(sp.x+sp.w/2, sp.y+sp.h*0.9, "il tuo eroe","hint",{"text-anchor":"middle"});
 
 // identita'
 [["Classe",17],["Creatura",19],["Compagno",21],["Urlo di battaglia",33]].forEach(([t,lw],i)=>campo(90,100+i*7.8,t,179,lw));
