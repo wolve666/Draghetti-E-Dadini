@@ -121,3 +121,19 @@ Create a full-page fantasy map frame, portrait 2:3: a large unrolled parchment w
 Inside, only a few small landmarks near the edges: a castle, mountains, a forest, a lake and a compass rose.
 Most of the parchment must stay empty for kids to draw their own places. A small sea monster and our dragon mascot in the corners.
 ```
+
+---
+
+## 10. Scheda personaggio stile D&D (pagina intera, sostituisce il prompt 1)
+
+```
+Create a full-page character sheet TEMPLATE, portrait 2:3 (1024x1536), in our coloring style, inspired by the layout of classic fantasy role-playing character sheets but cute and kid-friendly (no skulls, nothing scary). ALL labels and plaques must be EMPTY: no text at all.
+Layout from top to bottom:
+- Top edge: a cheerful cluster of fantasy objects: potion bottles, a stack of spellbooks, candles, flowers, a treasure chest, and our baby dragon mascot sitting in the middle, waving.
+- Under it: one wide empty ribbon banner in the center, with two smaller empty ribbon banners on the left and right.
+- A row with: a big empty knight shield on the left, three empty round potion bottles in the middle, a small empty pennant flag, and an hourglass on the right.
+- The middle of the page: six empty parchment plaques in two columns of three. Each plaque has a 20-sided die drawn at its right end and, next to the die, a small empty parchment panel with 2 to 4 small empty circles in a column.
+- A row of five small coin pouches.
+- The bottom third: three tall EMPTY parchment panels side by side, each with a small empty ribbon label on top. Decorate the bottom corners with a bubbling cauldron, potion flasks and a little lantern.
+Keep the plaques, panels and banners large, white and completely empty, with bold outlines.
+```
