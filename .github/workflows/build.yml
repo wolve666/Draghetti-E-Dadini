@@ -29,6 +29,8 @@ jobs:
           cp index.html www/
           cp -r assets www/
           echo "window.APP_REPO='${{ github.repository }}';" > www/app-config.js
+          # le APK di prova (branch diversi da main) si aggiornano dal loro branch e dalla loro pre-release
+          if [ "${{ github.ref_name }}" != "main" ]; then echo "window.APP_CHANNEL='${{ github.ref_name }}';" >> www/app-config.js; fi
       - run: npm install
       - run: npx cap add android
       - name: Codice nativo (stampa Bluetooth e aggiornamenti)

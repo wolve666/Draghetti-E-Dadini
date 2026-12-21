@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 // versione di questa pagina e della parte nativa (APPN sale solo quando cambia il codice Java)
-var APPV = '0.2.2', APPN = 1;
+var APPV = '0.2.3', APPN = 1;
 // aggiornamento in app: se è stata scaricata una pagina più nuova e compatibile, parte quella
 (function(){
   if(window.__LIVE) return;
@@ -658,27 +658,42 @@ const fetchT = (u, o, ms) => { const c = new AbortController(); setTimeout(() =>
 async function checkUpdate(manual){
   if(!window.APP_REPO){ if(manual) toast('Aggiornamenti disponibili solo nell\'app installata'); return }
   if(manual) toast('Verifico gli aggiornamenti…');
+  const ch = window.APP_CHANNEL;
+  let tag = '', h = '', fase = 'rete';
   try{
-    const r = await fetchT(`https://api.github.com/repos/${window.APP_REPO}/releases/latest`, {cache:'no-store'});
-    const tag = ((await r.json()).tag_name || '').replace(/^v/, ''); if(!tag) throw new Error();
+    if(ch){
+      // versione di prova: la versione nuova è quella sul branch, l'APK è nella sua pre-release
+      const hr = await fetchT(`https://raw.githubusercontent.com/${window.APP_REPO}/${ch}/index.html?t=${Date.now()}`, {cache:'no-store'}, 30000);
+      fase = 'risposta'; if(!hr.ok) throw new Error('http ' + hr.status);
+      h = await hr.text(); tag = ((h.match(/var APPV = '([\d.]+)'/) || [])[1]) || '';
+    } else {
+      const r = await fetchT(`https://api.github.com/repos/${window.APP_REPO}/releases/latest`, {cache:'no-store'});
+      fase = 'risposta';
+      if(r.status === 404){ UPD.remote = null; if(manual) toast('Hai già l\'ultima versione'); return }
+      if(!r.ok) throw new Error('http ' + r.status);
+      tag = ((await r.json()).tag_name || '').replace(/^v/, '');
+      if(tag && cmpVer(tag, VERSION) > 0){
+        const hr = await fetchT(`https://raw.githubusercontent.com/${window.APP_REPO}/v${tag}/index.html`, {cache:'no-store'}, 30000);
+        h = hr.ok ? await hr.text() : '';
+      }
+    }
+    if(!tag) throw new Error('versione illeggibile');
     UPD.html = null; UPD.native = false;
     if(cmpVer(tag, VERSION) > 0){
-      const hr = await fetchT(`https://raw.githubusercontent.com/${window.APP_REPO}/v${tag}/index.html`, {cache:'no-store'}, 30000);
-      const h = hr.ok ? await hr.text() : '';
       const hv = h.match(/var APPV = '([\d.]+)', APPN = (\d+)/) || [];
       if(/<\/html>\s*$/.test(h) && hv[1] === tag && +hv[2] <= window.BUNDLEN) UPD.html = h; else UPD.native = true;
     }
     UPD.remote = cmpVer(tag, VERSION) > 0 ? tag : null;
     if(manual) toast(UPD.remote ? 'Disponibile la versione ' + UPD.remote : 'Hai già l\'ultima versione');
     if(cur() && ['home','impostazioni'].includes(cur().screen)) render();
-  }catch(e){ if(manual) toast('Non riesco a controllare: sei connesso?') }
+  }catch(e){ if(manual) toast(fase === 'rete' ? 'Non riesco a collegarmi: controlla la connessione' : 'Il server degli aggiornamenti non risponde bene, riprova tra poco', 3500) }
 }
 async function applyUpdate(){
   if(UPD.html){
     try{ localStorage.setItem('dd-live', UPD.html); localStorage.setItem('dd-livever', UPD.remote); localStorage.setItem('dd-liven', String(window.BUNDLEN)); localStorage.removeItem('dd-liveok'); toast('Aggiorno…'); setTimeout(() => location.reload(), 400); return }catch(e){}
   }
   if(!(NATIVE && P.Updater)){ toast('Scarica la nuova versione dalla pagina dell\'app'); return }
-  const url = `https://github.com/${window.APP_REPO}/releases/download/v${UPD.remote}/DraghettiEDadini.apk`;
+  const url = window.APP_CHANNEL ? `https://github.com/${window.APP_REPO}/releases/download/prova-${window.APP_CHANNEL}/DraghettiEDadini.apk` : `https://github.com/${window.APP_REPO}/releases/download/v${UPD.remote}/DraghettiEDadini.apk`;
   openOv(`<h2>Aggiornamento v${esc(UPD.remote)}</h2><p>Scarico la nuova versione…</p><div class="bar"><i id="upBar"></i></div><p class="muted" id="upTxt">0%</p><button class="btn" data-a="annullaUp">Annulla</button>`);
   const l = await P.Updater.addListener('progress', p => { const b = $('#upBar'), t = $('#upTxt'); if(b && p.pct >= 0) b.style.width = p.pct + '%'; if(t) t.textContent = p.pct >= 0 ? p.pct + '%' : Math.round(p.done / 1e6) + ' MB' });
   try{ await P.Updater.download({url}); closeOv(); const r = await P.Updater.install(); if(r && r.needsPermission) toast('Consenti l\'installazione di app da questa fonte, poi tocca di nuovo Aggiorna', 5000) }
