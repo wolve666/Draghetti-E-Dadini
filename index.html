@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 // versione di questa pagina e della parte nativa (APPN sale solo quando cambia il codice Java)
-var APPV = '0.2.1', APPN = 1;
+var APPV = '0.2.2', APPN = 1;
 // aggiornamento in app: se è stata scaricata una pagina più nuova e compatibile, parte quella
 (function(){
   if(window.__LIVE) return;
@@ -145,43 +145,42 @@ details summary{font:italic 17px "Fell";color:var(--teal-d);cursor:pointer;paddi
 .bar{height:12px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper2);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0}
 .map svg{width:100%;height:auto}
 .hero-logo{display:block;width:150px;margin:8px auto 0}
-/* animazione di avvio: il libro si apre e salta fuori il draghetto */
-#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(130% 70% at 30% 0%,#1F8A86,#0F5D5C 55%,#0A4142);perspective:1100px;animation:spOut .5s ease-in 3.3s forwards;overflow:hidden}
+/* animazione di avvio: un d20 rotola, fa 20 e il draghetto salta fuori ad abbracciarlo */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(130% 70% at 30% 0%,#1F8A86,#0F5D5C 55%,#0A4142);animation:spOut .45s ease-in 3.2s forwards;overflow:hidden}
 #splash.via{animation:spOut .3s ease-in forwards}
-.sp-book{position:relative;width:168px;height:224px;transform-style:preserve-3d;animation:spBook 3.3s cubic-bezier(.3,.7,.3,1) forwards}
-.sp-page{position:absolute;inset:0;background:var(--paper);border-radius:4px 14px 14px 4px;box-shadow:4px 0 0 #EFE2C2,8px 0 0 #E4D3AD,12px 2px 0 #D8C497,0 20px 40px #0009;overflow:visible}
-.sp-page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:linear-gradient(90deg,#0002,transparent)}
-.sp-page .orn{position:absolute;left:0;right:0;bottom:22px;margin:0;opacity:0;animation:spFade .4s ease 1.9s forwards}
-.sp-drago{position:absolute;left:50%;bottom:40px;width:150px;margin-left:-75px;transform-origin:50% 90%;transform:scale(0) translateY(40px);animation:spDrago .9s cubic-bezier(.2,1.6,.4,1) 1.05s forwards}
-.sp-cover{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;animation:spCover 1.2s cubic-bezier(.6,0,.3,1) .55s forwards}
-.sp-cover>div{position:absolute;inset:0;border-radius:4px 14px 14px 4px;backface-visibility:hidden}
-.sp-front{background:radial-gradient(120% 80% at 30% 10%,#25A09B,#0F5D5C 60%,#0A4142);box-shadow:inset 0 0 0 6px #0A4142,inset 0 0 0 8px #E9B84A,inset 0 0 0 12px #0A4142,inset 0 0 0 13px #E9B84A88;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.sp-front b{font:23px/.95 "Titolo";color:#FFD56B;text-shadow:0 2px 0 #8A5A10;letter-spacing:1px}
-.sp-front b em{font-style:normal;color:#FF9A4A}
-.sp-front i{display:grid;place-items:center;width:64px;height:64px;margin:12px auto;border-radius:50%;border:3px solid #E9B84A;background:radial-gradient(#FFF6DF,#F3DFB4);box-shadow:0 0 0 3px #0F5D5C,0 0 0 5px #E9B84A88}
-.sp-front span{font:italic 13px "Fell";color:#CFE9E5}
-.sp-back{background:#E9DDBF;transform:rotateY(180deg);box-shadow:inset -14px 0 20px #0002}
-.sp-star{position:absolute;z-index:3;left:50%;top:44%;width:20px;height:20px;margin:-10px;background:#FFD56B;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:spStar .9s ease-out 1.35s forwards}
-.sp-tit{margin-top:34px;font:30px/1 "Titolo";color:#FFD56B;text-shadow:0 3px 0 #8A5A10,0 6px 14px #0007;letter-spacing:1px;white-space:nowrap}
+.sp-stage{position:relative;width:240px;height:240px}
+.sp-ombra{position:absolute;left:66px;top:236px;width:108px;height:16px;border-radius:50%;background:#0006;filter:blur(3px);animation:spOmbra 1.4s linear forwards,spFadeOut .3s ease 1.85s forwards}
+.sp-dado{position:absolute;left:56px;top:112px;width:128px;height:128px;animation:spRotola 1.4s linear forwards}
+.sp-dado svg{width:100%;height:100%;display:block;animation:spGira 1.4s cubic-bezier(.25,.6,.4,1) forwards,spPulsa .5s ease 1.4s,spFadeOut .25s ease 1.85s forwards;filter:drop-shadow(0 6px 6px #0006)}
+.sp-raggi{position:absolute;left:120px;top:176px;width:0;height:0}
+.sp-raggi i{position:absolute;left:-3px;top:-150px;width:6px;height:60px;border-radius:3px;background:linear-gradient(#FFF3C4,#FFD56B00);transform-origin:3px 150px;opacity:0;animation:spRaggio .7s ease-out 1.4s forwards}
+.sp-alone{position:absolute;left:120px;top:176px;width:20px;height:20px;margin:-10px;border-radius:50%;border:4px solid #FFD56B;opacity:0;animation:spAlone .7s ease-out 1.4s forwards}
+.sp-drago{position:absolute;left:0;top:0;width:240px;transform-origin:50% 73%;transform:scale(.4);opacity:0;animation:spDrago .8s cubic-bezier(.2,1.5,.4,1) 1.6s forwards}
+.sp-lampo{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#FFE9A0cc,#FFD56B33 35%,transparent 65%);opacity:0;animation:spLampo .8s ease-out 1.38s forwards;pointer-events:none}
+.sp-tit{margin-top:30px;font:31px/1 "Titolo";color:#FFD56B;text-shadow:0 3px 0 #8A5A10,0 6px 14px #0007;letter-spacing:1px;white-space:nowrap}
 .sp-tit span{display:inline-block;opacity:0;transform:translateY(-30px) rotate(-12deg);animation:spLet .5s cubic-bezier(.2,1.6,.4,1) forwards}
 .sp-tit .a{color:#FF9A4A}
-.sp-sub{margin-top:10px;font:italic 17px "Fell";color:#CFE9E5;opacity:0;animation:spFade .6s ease 2.55s forwards}
-@keyframes spBook{0%{transform:translateY(30px) scale(.7) rotateX(18deg);opacity:0}15%{opacity:1}35%{transform:translateY(0) scale(1) rotateX(8deg)}55%{transform:translateX(84px) scale(1) rotateX(0)}100%{transform:translateX(84px) scale(1) rotateX(0)}}
-@keyframes spCover{to{transform:rotateY(-170deg)}}
-@keyframes spDrago{60%{transform:scale(1.12) translateY(-10px) rotate(-4deg)}80%{transform:scale(.96) translateY(0) rotate(3deg)}100%{transform:scale(1) translateY(0) rotate(0)}}
-@keyframes spStar{0%{opacity:1;transform:translate(0,0) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3) rotate(160deg)}}
+.sp-sub{margin-top:10px;font:italic 17px "Fell";color:#CFE9E5;opacity:0;animation:spFade .6s ease 2.5s forwards}
+@keyframes spRotola{0%{transform:translate(-330px,-260px)}18%{transform:translate(-230px,0)}38%{transform:translate(-130px,-110px)}55%{transform:translate(-60px,0)}70%{transform:translate(-25px,-38px)}82%{transform:translate(-8px,0)}90%{transform:translate(-2px,-8px)}100%{transform:translate(0,0)}}
+@keyframes spGira{0%{transform:rotate(-900deg)}100%{transform:rotate(0)}}
+@keyframes spOmbra{0%{transform:translateX(-330px) scale(.3);opacity:0}18%{transform:translateX(-230px) scale(1);opacity:1}38%{transform:translateX(-130px) scale(.55)}55%{transform:translateX(-60px) scale(1)}70%{transform:translateX(-25px) scale(.8)}82%,100%{transform:translateX(0) scale(1);opacity:1}}
+@keyframes spPulsa{40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes spRaggio{0%{opacity:0;transform:rotate(var(--r)) translateY(60px) scaleY(.3)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--r)) translateY(-10px) scaleY(1)}}
+@keyframes spAlone{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(14)}}
+@keyframes spDrago{0%{opacity:0;transform:scale(.4)}25%{opacity:1}60%{transform:scale(1.1) translateY(-8px) rotate(-3deg)}80%{transform:scale(.97) rotate(2deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes spLampo{15%{opacity:1}100%{opacity:0}}
 @keyframes spLet{to{opacity:1;transform:none}}
 @keyframes spFade{to{opacity:1}}
+@keyframes spFadeOut{to{opacity:0}}
 @keyframes spOut{to{opacity:0;transform:scale(1.08);visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{animation:spOut .3s ease 1s forwards}#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true">
-  <div class="sp-book"><div class="sp-page"><img class="sp-drago" src="assets/img/drago_d20.png" alt=""><div class="orn">✦ ❧ ✦</div><i class="sp-star" style="--x:-110px;--y:-90px"></i><i class="sp-star" style="--x:105px;--y:-100px"></i><i class="sp-star" style="--x:-130px;--y:10px"></i><i class="sp-star" style="--x:130px;--y:0px"></i><i class="sp-star" style="--x:-70px;--y:-150px"></i><i class="sp-star" style="--x:80px;--y:-150px"></i><i class="sp-star" style="--x:0px;--y:-170px"></i><i class="sp-star" style="--x:-100px;--y:80px"></i><i class="sp-star" style="--x:110px;--y:70px"></i></div>
-    <div class="sp-cover"><div class="sp-front"><b>Draghetti<br><em>&amp;</em> Dadini</b><i><img src="assets/img/drago_d20.png" alt="" style="width:54px"></i><span>Libro delle avventure</span></div><div class="sp-back"></div></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-lampo"></div>
+  <div class="sp-stage"><div class="sp-ombra"></div><div class="sp-raggi"><i style="--r:0deg"></i><i style="--r:30deg"></i><i style="--r:60deg"></i><i style="--r:90deg"></i><i style="--r:120deg"></i><i style="--r:150deg"></i><i style="--r:180deg"></i><i style="--r:210deg"></i><i style="--r:240deg"></i><i style="--r:270deg"></i><i style="--r:300deg"></i><i style="--r:330deg"></i></div><div class="sp-alone"></div><img class="sp-drago" src="assets/img/drago_d20.png" alt=""><div class="sp-dado"><svg viewBox="-52 -52 104 104"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0566A"/><stop offset="1" stop-color="#C8233B"/></linearGradient></defs><polygon points="0,-48 41.6,-24 0,-26" fill="#E0394F"/><polygon points="41.6,-24 22.5,13 0,-26" fill="#B81E36"/><polygon points="41.6,-24 41.6,24 22.5,13" fill="#9E1830"/><polygon points="41.6,24 0,48 22.5,13" fill="#8A1229"/><polygon points="0,48 -22.5,13 22.5,13" fill="#A51A32"/><polygon points="0,48 -41.6,24 -22.5,13" fill="#8A1229"/><polygon points="-41.6,24 -41.6,-24 -22.5,13" fill="#9E1830"/><polygon points="-41.6,-24 0,-26 -22.5,13" fill="#C42A42"/><polygon points="-41.6,-24 0,-48 0,-26" fill="#D8344B"/><polygon points="0,-26 22.5,13 -22.5,13" fill="url(#spg)"/><g fill="none" stroke="#F3C64F" stroke-width="2.2" stroke-linejoin="round"><polygon points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"/><polygon points="0,-26 22.5,13 -22.5,13"/><polyline points="0,-48 41.6,-24 0,-26"/><polyline points="41.6,-24 22.5,13 0,-26"/><polyline points="41.6,-24 41.6,24 22.5,13"/><polyline points="41.6,24 0,48 22.5,13"/><polyline points="0,48 -22.5,13 22.5,13"/><polyline points="0,48 -41.6,24 -22.5,13"/><polyline points="-41.6,24 -41.6,-24 -22.5,13"/><polyline points="-41.6,-24 0,-26 -22.5,13"/><polyline points="-41.6,-24 0,-48 0,-26"/></g><text id="spNum" x="0" y="10" text-anchor="middle" font-family="Titolo" font-size="25" fill="#FFE08A" stroke="#7A0F20" stroke-width="1" paint-order="stroke">7</text></svg></div></div>
   <div class="sp-tit"><span style="animation-delay:2.00s">D</span><span style="animation-delay:2.04s">r</span><span style="animation-delay:2.09s">a</span><span style="animation-delay:2.13s">g</span><span style="animation-delay:2.18s">h</span><span style="animation-delay:2.23s">e</span><span style="animation-delay:2.27s">t</span><span style="animation-delay:2.31s">t</span><span style="animation-delay:2.36s">i</span><span style="animation-delay:2.40s">&nbsp;</span><span class=a style="animation-delay:2.45s">&</span><span style="animation-delay:2.50s">&nbsp;</span><span style="animation-delay:2.54s">D</span><span style="animation-delay:2.58s">a</span><span style="animation-delay:2.63s">d</span><span style="animation-delay:2.67s">i</span><span style="animation-delay:2.72s">n</span><span style="animation-delay:2.77s">i</span></div>
-  <div class="sp-sub">C'era una volta… un tiro di dado!</div>
+  <div class="sp-sub">Tira il dado… che l'avventura cominci!</div>
 </div>
 <div id="app"></div>
 <script>
@@ -702,6 +701,8 @@ function chiudiSplash(){ const sp = document.getElementById('splash'); if(!sp ||
   if(window.__LIVE && sessionStorage.getItem('dd-splash')){ sp.remove(); return }  // niente doppia animazione dopo un aggiornamento al volo
   try{ sessionStorage.setItem('dd-splash', '1') }catch(e){}
   sp.addEventListener('click', chiudiSplash);
+  const num = document.getElementById('spNum'), t0 = Date.now();
+  const giro = setInterval(() => { if(!num) return clearInterval(giro); if(Date.now() - t0 > 1350){ num.textContent = '20'; return clearInterval(giro) } let n; do{ n = 1 + Math.floor(Math.random() * 19) }while(n === +num.textContent); num.textContent = n }, 90);
   sp.addEventListener('animationend', e => { if(e.target === sp) sp.remove() });
   setTimeout(() => { const s = document.getElementById('splash'); if(s) s.remove() }, 4200);
 })();
