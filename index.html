@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script>
+// versione di questa pagina e della parte nativa (APPN sale solo quando cambia il codice Java)
+var APPV = '0.1.0', APPN = 1;
+// aggiornamento in app: se è stata scaricata una pagina più nuova e compatibile, parte quella
+(function(){
+  if(window.__LIVE) return;
+  window.BUNDLEV = APPV; window.BUNDLEN = APPN;
+  try{
+    var L = localStorage, h = L.getItem('dd-live'), v = L.getItem('dd-livever'), n = +L.getItem('dd-liven') || 1;
+    var newer = function(a, b){ a = a.split('.'); b = b.split('.'); for(var i = 0; i < 3; i++){ if((+a[i]||0) !== (+b[i]||0)) return (+a[i]||0) > (+b[i]||0) } return false };
+    if(!h || !v) return;
+    if(!newer(v, APPV) || n > APPN || L.getItem('dd-liveok') === '0'){
+      if(L.getItem('dd-liveok') === '0') L.setItem('dd-livefail', v);
+      ['dd-live','dd-livever','dd-liven','dd-liveok'].forEach(function(k){ L.removeItem(k) });
+      return;
+    }
+    L.setItem('dd-liveok', '0');
+    window.__LIVE = v;
+    document.write(h + '<plaintext style="display:none">');
+  }catch(e){}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FFF6E3">
+<title>Draghetti e Dadini</title>
+<script src="app-config.js"></script>
+<style>
+@font-face{font-family:"Titolo";src:url("assets/font/LuckiestGuy.ttf")}
+@font-face{font-family:"Fredoka";src:url("assets/font/Fredoka.ttf");font-weight:300 700}
+:root{
+  --bg:#FFF6E3; --card:#FFFFFF; --ink:#2B2118; --muted:#7A6A58; --line:#E8D9BC;
+  --teal:#1FA6A0; --teal-d:#137a75; --orange:#F2762E; --gold:#E9B43A; --red:#D9433B;
+  --sa-t:env(safe-area-inset-top,0px); --sa-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;font-size:16px}
+body{padding-top:var(--sa-t);padding-bottom:calc(var(--sa-b) + 8px);min-height:100vh}
+h1,h2,h3{font-family:"Titolo";font-weight:400;letter-spacing:.5px;margin:.2em 0}
+h1{font-size:28px;color:var(--teal-d)} h2{font-size:22px;color:var(--teal-d)} h3{font-size:18px;color:var(--orange)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.top h2{flex:1;margin:0;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{border:0;background:var(--card);border:2px solid var(--line);border-radius:12px;width:42px;height:42px;font-size:22px;color:var(--ink)}
+.wrap{padding:12px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font:600 17px "Fredoka";background:var(--card);color:var(--ink);border:2px solid var(--line);margin:8px 0}
+.btn.p{background:var(--teal);border-color:var(--teal-d);color:#fff}
+.btn.o{background:var(--orange);border-color:#c95a1c;color:#fff}
+.btn.sm{padding:8px 10px;font-size:15px;width:auto;display:inline-flex;margin:4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font:500 15px "Fredoka";color:var(--ink)}
+.chip.on{background:var(--teal);border-color:var(--teal-d);color:#fff}
+input,textarea,select{width:100%;font:500 16px "Fredoka";padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.muted{color:var(--muted);font-size:14px}
+.ver{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-size:13px;color:var(--muted)}
+.ver.new{background:var(--orange);border-color:#c95a1c;color:#fff}
+.hero-logo{display:block;width:150px;margin:8px auto 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line);margin:2px}
+.scene{border-left:6px solid var(--teal)}
+.scene.boss{border-left-color:var(--red)} .scene.enigma{border-left-color:var(--gold)} .scene.festa{border-left-color:var(--orange)}
+.say{background:#FFF1D0;border-radius:12px;padding:10px 12px;font-style:italic;margin:8px 0}
+.foe{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px dashed var(--line);padding:8px 0}
+.foe b{flex:1}
+.cnt{display:flex;align-items:center;gap:6px}
+.cnt button{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:20px}
+.cnt span{min-width:28px;text-align:center;font-weight:700;font-size:18px}
+.dice{position:fixed;right:14px;bottom:calc(var(--sa-b) + 16px);width:62px;height:62px;border-radius:50%;background:var(--orange);color:#fff;border:3px solid #c95a1c;font:24px "Titolo";z-index:8;box-shadow:0 4px 10px #0003}
+.ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:16px 16px calc(var(--sa-b) + 16px);max-height:88vh;overflow:auto}
+.big{font:64px "Titolo";text-align:center;color:var(--teal-d);margin:6px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sa-b) + 90px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:15px;max-width:90vw}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0}
+.map svg{width:100%;height:auto}
+.stars{color:var(--gold);letter-spacing:2px}
+details summary{font-weight:600;cursor:pointer;padding:6px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const VERSION = APPV;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const P = NATIVE ? Capacitor.Plugins : {};
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const uid = () => Date.now().toString(36) + rnd(1e6).toString(36);
+
+/* ===================== DATI DI GIOCO ===================== */
+const CLASSI = [
+  {id:'cavaliere', nome:'Cavaliere Pasticcione', car:'Forza', vera:'Guerriero', potere:'Scudo-Padella: para un colpo diretto a un amico'},
+  {id:'barbaro', nome:'Barbaro Coccolone', car:'Forza', vera:'Barbaro', potere:'Abbraccio Stritolante: +2 in Forza, ma deve urlare una parola buffa'},
+  {id:'furfante', nome:'Furfante Gentile', car:'Furbizia', vera:'Ladro', potere:'Mani Lestissime: prende qualsiasi oggetto (e poi lo restituisce)'},
+  {id:'esploratore', nome:'Esploratore Fifone', car:'Furbizia', vera:'Ranger', potere:'Fiuto della Fuga: trova sempre un\'uscita o una trappola nascosta'},
+  {id:'inventrice', nome:'Inventrice Strampalata', car:'Furbizia', vera:'Artefice', potere:'Aggeggio! Costruisce un gadget con tre oggetti presi dal tavolo vero'},
+  {id:'maga', nome:'Maga dei Calzini', car:'Fantasia', vera:'Mago', potere:'Incantesimo Inventato: dice una formula e tira d6 sulla Tabella del Caos'},
+  {id:'bardo', nome:'Bardo Stonato', car:'Fantasia', vera:'Bardo', potere:'Canzone Contagiosa: tutti i nemici ballano per un turno'},
+  {id:'druida', nome:'Druida Ortolano', car:'Fantasia', vera:'Druido', potere:'Amico Verde: parla con piante e animali, che lo aiutano'},
+];
+const CREATURE = ['Umano','Elfo','Nano','Mezzo-drago','Gatto parlante','Robot di legno','Folletto','Orsetto guerriero'];
+const COMPAGNI = ['Un riccio coraggioso','Una gallina parlante','Un cappello magico','Una lucciola','Un sasso fortunato','Un drago di peluche','Un topolino ladro','Una scopa volante'];
+const PAURE = ['le galline','il solletico','la verdura','i ragni ballerini','il buio','le pozzanghere','i fantasmi timidi','le api'];
+const SOGNI = ['trovare un tesoro','diventare famoso','avere un drago amico','imparare una magia','mangiare la torta più grande del mondo','salvare un regno','volare','vincere una gara'];
+const URLI = ['Per tutti i calzini!','Banzai bistecca!','All\'arrembaggio!','Sono pronto, mamma!','Chi va là? Io!','Polpette in vista!'];
+const CAOS = ['piovono caramelle per un turno','il bersaglio diventa piccolissimo','tutti parlano in rima','spunta un\'anatra con un cappello','l\'incantesimo riesce benissimo: doppio effetto','il mago diventa blu (ma funziona lo stesso)'];
+const SFIDE_PAZZE = ['Gara di smorfie','Rima improvvisata','Mimo misterioso','Ballo della vittoria','Barzelletta al mostro','Gara di sguardi'];
+const DURATE = {
+  L:{nome:'Lampo', min:'20-30 min', desc:'Gancio, una sfida o un enigma, finale con festa'},
+  C:{nome:'Classica', min:'45-60 min', desc:'Gancio, esplorazione, enigma, sfida, finale'},
+  G:{nome:'Grande avventura', min:'90-120 min', desc:'Sette scene con colpo di scena e boss'},
+};
+const LIVELLI = [0,2,4,7,10,14,18,23,28,34];
+const TITOLI = {1:'Apprendista',3:'Avventuriero',5:'Eroe',7:'Campione',10:'Leggenda del Regno'};
+const livelloDa = m => { let l = 1; LIVELLI.forEach((s, i) => { if(m >= s) l = i + 1 }); return l };
+const titoloDa = l => { let t = 'Apprendista'; Object.keys(TITOLI).forEach(k => { if(l >= +k) t = TITOLI[k] }); return t };
+
+/* Avventure. Ogni scena ha "in": in quali durate compare (L, C, G).
+   Avversari: grinta di base (scagnozzo 2, normale 4, boss 8); l'app aggiunge +1 al boss per ogni giocatore oltre il quarto. */
+const AVVENTURE = [
+{
+  id:'torta', titolo:'La Torta Rubata del Re Ranocchio', luogo:'Castello', eta:'8+', icona:'🎂',
+  trama:'Il Barone Brontolone ha rubato la torta di compleanno del Re Ranocchio perché odia le feste. Gli eroi devono riportarla prima del tramonto.',
+  cattivo:'Barone Brontolone',
+  scene:[
+    {tipo:'gancio', in:'LCG', titolo:'Il compleanno senza torta',
+      leggi:'Nella sala del trono tutti piangono. Il Re Ranocchio, con la corona storta, gracida: «La mia torta! Qualcuno l\'ha rubata! Chi la riporta avrà... una fetta gigante!»',
+      succede:'Gli eroi trovano briciole di torta e impronte di stivali con il tacco altissimo che escono dalla finestra.',
+      prove:[{cosa:'Seguire le impronte', car:'Furbizia', diff:8},{cosa:'Consolare il Re che piange', car:'Fantasia', diff:12}],
+      pianoB:'Se non trovano le impronte, un topolino di corte squittisce: «È stato il Barone! Abita nella torre storta!»'},
+    {tipo:'esplorazione', in:'CG', titolo:'Il giardino delle siepi parlanti',
+      leggi:'Le siepi del giardino reale hanno facce e si annoiano tantissimo. «Vi facciamo passare... se ci fate ridere!»',
+      succede:'Il labirinto cambia forma a ogni battuta brutta. Una battuta bella apre la strada.',
+      prove:[{cosa:'Trovare la strada nel labirinto', car:'Furbizia', diff:12},{cosa:'Far ridere le siepi', car:'Fantasia', diff:8}],
+      pianoB:'Se si perdono, una siepe stufa li spinge fuori brontolando: «Andate, andate, che fate pena!»'},
+    {tipo:'enigma', in:'LCG', titolo:'La porta col naso',
+      leggi:'Davanti alla torre c\'è una porta con un grosso naso al posto della serratura. Starnutisce e dice: «Rispondete e vi apro!»',
+      enigma:{domanda:'Più ne togli, più divento grande. Cosa sono?', risposta:'Il buco', indizi:['Lo trovi nei calzini vecchi','Se scavi in giardino, lo fai tu','Ci cadono dentro le palline da golf']},
+      pianoB:'Se non indovinano, la porta starnutisce così forte che si apre da sola, ma tutti restano coperti di moccio verde (che schifo, ma si passa).'},
+    {tipo:'sfida', in:'CG', titolo:'Le guardie del Barone',
+      leggi:'Due scagnozzi con l\'elmo a forma di pentola sbarrano le scale. «Nessuno passa! Ordini del Barone! ...A meno che non abbiate dei biscotti.»',
+      avversari:[{nome:'Scagnozzo Pentolone', grinta:2, diff:8, buffo:'Si arrende se gli offrono da mangiare'},{nome:'Scagnozzo Pentolino', grinta:2, diff:8, buffo:'Scappa se vede una gallina'}],
+      pianoB:'Se lo scontro va per le lunghe, gli scagnozzi si distraggono litigando su chi ha l\'elmo più bello.'},
+    {tipo:'sfidaPazza', in:'G', titolo:'La gara di ballo del gufo DJ',
+      leggi:'A metà torre, un gufo con gli occhiali da sole mette musica: «Qui si passa solo ballando! Battete il mio record!»',
+      succede:'Ogni eroe fa davvero un ballo di 10 secondi al tavolo, poi tira d20 + Fantasia contro 12. Se il tavolo applaude, +5.',
+      pianoB:'Se nessuno vuole ballare, il gufo si addormenta a metà canzone e si passa in punta di piedi.'},
+    {tipo:'colpoDiScena', in:'G', titolo:'La torta non è sola!',
+      leggi:'Nella stanza della torta c\'è un pulcino gigante seduto sopra. Non è cattivo: crede che la torta sia la sua mamma.',
+      succede:'Gli eroi devono convincere il pulcino a scendere senza farlo piangere. Trovargli una "vera mamma" (un cuscino giallo?) funziona benissimo.',
+      prove:[{cosa:'Convincere il pulcino', car:'Fantasia', diff:12},{cosa:'Spostare la torta senza romperla', car:'Forza', diff:12}],
+      pianoB:'Il pulcino starnutisce, salta giù da solo e si affeziona al personaggio più buffo, che ora ha un compagno nuovo.'},
+    {tipo:'boss', in:'LCG', titolo:'Il Barone Brontolone',
+      leggi:'Il Barone, coi baffi enormi e il cappello altissimo, abbraccia la torta: «Le feste sono rumorose! I palloncini fanno POP! Non vi darò mai questa torta!»',
+      avversari:[{nome:'Barone Brontolone', grinta:8, diff:12, buffo:'Perde 2 Grinta se qualcuno gli canta "Tanti auguri"', boss:true}],
+      succede:'Se vincono con le sfide pazze, il Barone confessa che nessuno lo invita mai alle feste.',
+      pianoB:'Se il gruppo è in difficoltà, la torta scivola via dal Barone e rotola giù per le scale: inseguimento comico e vittoria.'},
+    {tipo:'festa', in:'LCG', titolo:'La festa al castello',
+      leggi:'La torta torna al Re, che gracida di gioia. Se il Barone è diventato amico, viene invitato anche lui e balla malissimo.',
+      succede:'Ogni eroe racconta la cosa più bella che ha fatto. Si colorano le stelline e si assegnano le medaglie.',
+      tesoro:'Corona del Re Ranocchio (leggendaria) solo se è la fine di un arco, altrimenti un oggetto non comune a scelta'},
+  ]
+},
+{
+  id:'ponte', titolo:'Il Ponte del Troll Assonnato', luogo:'Foresta', eta:'8+', icona:'🌉',
+  trama:'Il villaggio è rimasto senza miele: l\'unico ponte verso il bosco delle api è bloccato da un troll gigante che dorme e russa fortissimo.',
+  cattivo:'Il Troll Ronfone (non è cattivo, ha solo sonno)',
+  scene:[
+    {tipo:'gancio', in:'LCG', titolo:'Il villaggio senza miele',
+      leggi:'La nonna fornaia è disperata: «Senza miele niente frittelle! E domani è la festa delle frittelle!» Dal bosco arriva un russare che fa tremare le finestre.',
+      succede:'Gli eroi partono verso il ponte con un vasetto vuoto e una mappa disegnata male.',
+      prove:[{cosa:'Capire la mappa disegnata male', car:'Furbizia', diff:8}],
+      pianoB:'Seguendo il russare non si può sbagliare strada.'},
+    {tipo:'esplorazione', in:'CG', titolo:'Il bosco dei funghi chiacchieroni',
+      leggi:'Nel bosco i funghi hanno la barba e parlano tutti insieme. Uno di loro sa una scorciatoia, ma vuole un complimento sul cappello.',
+      prove:[{cosa:'Fare il complimento più bello', car:'Fantasia', diff:8},{cosa:'Saltare il ruscello', car:'Forza', diff:8}],
+      pianoB:'Un fungo distratto indica la strada giusta mentre parla d\'altro.'},
+    {tipo:'sfida', in:'CG', titolo:'Lo slime calzino',
+      leggi:'Dal cespuglio esce uno slime gelatinoso con un calzino in testa. È geloso dei suoi calzini e pensa che gli eroi vogliano rubarglieli.',
+      avversari:[{nome:'Slime Calzino', grinta:4, diff:8, buffo:'Si calma se riceve un calzino nuovo'}],
+      pianoB:'Lo slime scivola su sé stesso e rotola via in discesa.'},
+    {tipo:'enigma', in:'LCG', titolo:'Il cartello del ponte',
+      leggi:'Sul ponte c\'è un cartello: «Per svegliare il troll senza farlo arrabbiare, dite la parola giusta». Sotto c\'è un indovinello.',
+      enigma:{domanda:'Ho città senza case, fiumi senza acqua e montagne senza sassi. Cosa sono?', risposta:'La mappa', indizi:['L\'avete in tasca','La usano gli esploratori','È fatta di carta']},
+      pianoB:'Se non indovinano, il troll si sveglia da solo ma di cattivo umore: la scena dopo è più difficile (+2 Grinta).'},
+    {tipo:'colpoDiScena', in:'G', titolo:'Il troll ha un incubo',
+      leggi:'Il troll parla nel sonno: «No... no... le api... mi pungono il naso...». Ha paura delle api, ed è per questo che non lascia passare nessuno verso il bosco!',
+      succede:'Gli eroi possono entrare nel sogno del troll (tutti chiudono gli occhi al tavolo!) e sconfiggere l\'ape gigante del sogno.',
+      avversari:[{nome:'Ape dell\'incubo', grinta:4, diff:12, buffo:'Si sgonfia se qualcuno ronza più forte di lei'}],
+      pianoB:'Il troll si sveglia da solo e racconta il sogno piangendo: basta abbracciarlo.'},
+    {tipo:'boss', in:'LCG', titolo:'Il Troll Ronfone',
+      leggi:'Il troll apre un occhio enorme: «Chi osa svegliarmi?! Ho sonnooo!» Si alza: è alto come tre case e indossa un pigiama a pois.',
+      avversari:[{nome:'Troll Ronfone', grinta:8, diff:12, buffo:'Perde 2 Grinta per ogni ninna nanna cantata', boss:true}],
+      succede:'Se lo convincono, il troll li accompagna dalle api e chiede scusa: le api gli regalano un vasetto di miele.',
+      pianoB:'Se lo scontro va male, il troll sbadiglia così forte che cade addormentato di nuovo: si passa in punta di piedi.'},
+    {tipo:'festa', in:'LCG', titolo:'La festa delle frittelle',
+      leggi:'Il villaggio festeggia con frittelle al miele. Il troll, se è amico, porta un tavolo enorme e si mangia cento frittelle.',
+      succede:'Medaglie, stelline e racconti della cosa più buffa successa.',
+      tesoro:'Un barattolo di Miele Magico (magico): una volta per scena fa tornare 2 cuori'},
+  ]
+},
+{
+  id:'grotta', titolo:'La Grotta degli Echi Stonati', luogo:'Grotta', eta:'8+', icona:'🎵',
+  trama:'Il coro del villaggio deve cantare al matrimonio della principessa, ma tutte le voci sono state rubate e portate in una grotta dove gli echi cantano stonati.',
+  cattivo:'La Regina degli Echi',
+  scene:[
+    {tipo:'gancio', in:'LCG', titolo:'Il coro muto',
+      leggi:'Il direttore del coro apre la bocca... e non esce niente! Scrive su un foglietto: «Le nostre voci! Le ha prese un\'eco dispettosa! Grotta del Monte Pernacchia!»',
+      prove:[{cosa:'Capire i gesti del coro muto', car:'Fantasia', diff:8}],
+      pianoB:'Un bambino del villaggio, che non canta mai, ha ancora la voce e fa da guida.'},
+    {tipo:'esplorazione', in:'CG', titolo:'L\'ingresso che ripete',
+      leggi:'All\'ingresso della grotta ogni parola torna indietro due volte più forte e un po\' storpiata. «Ciao» diventa «Miao miao!»',
+      succede:'Per non svegliare i pipistrelli bisogna parlare a gesti o sussurrando.',
+      prove:[{cosa:'Passare in silenzio', car:'Furbizia', diff:12},{cosa:'Accendere una luce', car:'Fantasia', diff:8}],
+      pianoB:'I pipistrelli si svegliano ma sono simpatici: chiedono solo una canzone e vanno a dormire.'},
+    {tipo:'enigma', in:'LCG', titolo:'Le campane di cristallo',
+      leggi:'Una porta di cristallo ha cinque campanelle: rossa, gialla, rossa, gialla, rossa. Una sesta campanella manca e ce ne sono tre da scegliere.',
+      enigma:{domanda:'Rossa, gialla, rossa, gialla, rossa... di che colore è la campanella che manca?', risposta:'Gialla', indizi:['Guardate il ritmo dei colori','Si alternano, come i passi','Dopo il rosso viene sempre...']},
+      pianoB:'Se sbagliano, le campanelle suonano una musica bruttissima e la porta si apre lo stesso per farle smettere.'},
+    {tipo:'sfidaPazza', in:'G', titolo:'La gara di rime col pipistrello poeta',
+      leggi:'Un pipistrello col cappello da poeta sfida gli eroi: «Fate una rima con la parola GROTTA, o non si passa!»',
+      succede:'Ogni eroe inventa una rima, poi tira d20 + Fantasia contro 12. Se il tavolo ride, +5.',
+      pianoB:'Il pipistrello ride così tanto delle rime brutte che si appende a testa in giù e si addormenta.'},
+    {tipo:'sfida', in:'CG', titolo:'Gli echi cattivi',
+      leggi:'Dalle pareti escono forme di nebbia che ripetono tutto quello che dicono gli eroi, ma al contrario.',
+      avversari:[{nome:'Eco Pasticcione', grinta:2, diff:12, buffo:'Si confonde se tutti parlano insieme'},{nome:'Eco Rimbombo', grinta:4, diff:12, buffo:'Scompare se qualcuno resta zitto per 10 secondi veri'}],
+      pianoB:'Gli echi si ripetono a vicenda finché non si stancano e spariscono.'},
+    {tipo:'boss', in:'LCG', titolo:'La Regina degli Echi',
+      leggi:'In una sala piena di bottigliette con dentro le voci rubate, una regina di nebbia canta stonatissima: «Finalmente ho un coro tutto mio!»',
+      avversari:[{nome:'Regina degli Echi', grinta:8, diff:12, buffo:'Perde 2 Grinta se qualcuno canta meglio di lei (cioè sempre)', boss:true}],
+      succede:'La regina era sola e voleva solo qualcuno con cui cantare. Se diventa amica, entra nel coro del villaggio.',
+      pianoB:'Una bottiglietta si rompe e la voce del direttore del coro esce urlando: la regina si spaventa e scappa.'},
+    {tipo:'festa', in:'LCG', titolo:'Il matrimonio cantato',
+      leggi:'Il coro canta al matrimonio della principessa. Gli eroi sono ospiti d\'onore e devono cantare anche loro (anche stonati!).',
+      succede:'Medaglie, stelline e la canzone finale tutti insieme.',
+      tesoro:'Flauto dell\'Eco (raro): +2 alle prove di Fantasia per parlare o cantare'},
+  ]
+},
+];
+const TIPI_SCENA = {gancio:'Gancio', esplorazione:'Esplorazione', enigma:'Enigma', sfida:'Scontro', sfidaPazza:'Sfida pazza', colpoDiScena:'Colpo di scena', boss:'Boss', festa:'Festa'};
+
+/* ===================== SALVATAGGI ===================== */
+const DB = (() => {
+  let d; try{ d = JSON.parse(localStorage.getItem('dd-data')) }catch(e){}
+  d = Object.assign({eroi:[], campagne:[], partita:null}, d || {});
+  return d;
+})();
+function save(){ try{ localStorage.setItem('dd-data', JSON.stringify(DB)) }catch(e){ toast('Memoria piena: non riesco a salvare') } }
+
+/* ===================== NAVIGAZIONE ===================== */
+// ogni schermata entra nella cronologia: il back del telefono e il tasto ← tornano sempre indietro
+let stack = [];
+function go(screen, args){ stack.push({screen, args:args || {}}); history.pushState({n:stack.length}, ''); render() }
+function back(){ if(closeOv()) return; if(stack.length > 1) history.back(); else if(NATIVE && P.App) P.App.exitApp() }
+let skipPop = false;
+function goHome(){ const n = stack.length - 1; stack = [stack[0]]; if(n > 0){ skipPop = true; history.go(-n) } render() }
+window.addEventListener('popstate', () => { if(skipPop){ skipPop = false; return } if(closeOv(true)) { history.pushState({n:stack.length}, ''); return } if(stack.length > 1){ stack.pop(); render() } });
+if(NATIVE && P.App) P.App.addListener('backButton', () => back());
+function cur(){ return stack[stack.length - 1] }
+function topBar(title){ return `<div class="top"><button class="back" data-a="back" aria-label="Indietro">←</button><h2>${esc(title)}</h2></div>` }
+
+let ov = null;
+function openOv(html){ closeOv(); ov = document.createElement('div'); ov.className = 'ov'; ov.innerHTML = `<div class="sheet">${html}</div>`; ov.addEventListener('click', e => { if(e.target === ov) closeOv() }); document.body.appendChild(ov) }
+function closeOv(){ if(!ov) return false; ov.remove(); ov = null; return true }
+function toast(t, ms){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2500) }
+
+/* ===================== SCHERMATE ===================== */
+const S = {};
+
+S.home = () => `
+  <div class="wrap" style="text-align:center">
+    <img class="hero-logo" src="assets/img/drago_saluta.png" alt="">
+    <h1>Draghetti e Dadini</h1>
+    <button class="ver ${UPD.remote ? 'new' : ''}" data-a="ver">v${VERSION} · ${UPD.remote ? 'Aggiorna alla v' + esc(UPD.remote) : 'Verifica aggiornamenti'}</button>
+    ${DB.partita ? `<button class="btn o" data-a="go" data-s="master">▶ Riprendi: ${esc(DB.partita.titolo)}</button>` : ''}
+    <button class="btn p" data-a="nuova">🎲 Nuova partita</button>
+    <div class="grid2">
+      <button class="btn" data-a="go" data-s="eroi">🛡️ Eroi</button>
+      <button class="btn" data-a="go" data-s="campagne">📜 Campagne</button>
+      <button class="btn" data-a="go" data-s="libreria">📚 Avventure</button>
+      <button class="btn" data-a="go" data-s="regole">📖 Regole</button>
+    </div>
+    <button class="btn" data-a="go" data-s="impostazioni">⚙️ Impostazioni</button>
+  </div>`;
+
+// ---------- nuova partita ----------
+let NP = null;
+S.nuova = () => {
+  const camp = DB.campagne;
+  return topBar('Nuova partita') + `<div class="wrap">
+    <div class="card"><h3>Quanto dura?</h3><div class="chips">${Object.entries(DURATE).map(([k, d]) => `<button class="chip ${NP.durata === k ? 'on' : ''}" data-a="np" data-k="durata" data-v="${k}">${d.nome} · ${d.min}</button>`).join('')}</div>
+      <p class="muted">${esc(DURATE[NP.durata].desc)}</p></div>
+    <div class="card"><h3>Regole</h3><div class="chips">
+      <button class="chip ${NP.regole === 'base' ? 'on' : ''}" data-a="np" data-k="regole" data-v="base">Base</button>
+      <button class="chip ${NP.regole === 'avanzate' ? 'on' : ''}" data-a="np" data-k="regole" data-v="avanzate">Avanzate (D&D semplificato)</button></div></div>
+    <div class="card"><h3>Campagna</h3><div class="chips">
+      <button class="chip ${!NP.campagna ? 'on' : ''}" data-a="np" data-k="campagna" data-v="">Partita singola</button>
+      ${camp.map(c => `<button class="chip ${NP.campagna === c.id ? 'on' : ''}" data-a="np" data-k="campagna" data-v="${c.id}">${esc(c.nome)}</button>`).join('')}</div></div>
+    <div class="card"><h3>Chi gioca? (${NP.eroi.length})</h3>
+      <div class="chips">${DB.eroi.map(e => `<button class="chip ${NP.eroi.includes(e.id) ? 'on' : ''}" data-a="npEroe" data-id="${e.id}">${esc(e.nome)} · liv. ${livelloDa(e.medaglie)}</button>`).join('') || '<span class="muted">Nessun eroe ancora: creane uno!</span>'}</div>
+      <button class="btn" data-a="creaEroe">➕ Crea un eroe</button></div>
+    <button class="btn p" data-a="scegliAvv" ${NP.eroi.length < 1 ? 'disabled style="opacity:.5"' : ''}>Scegli l'avventura →</button>
+  </div>`;
+};
+
+S.scegli = () => topBar('Scegli l\'avventura') + `<div class="wrap">
+  <button class="btn o" data-a="sorpresa">🎁 Avventura a sorpresa</button>
+  ${AVVENTURE.map(a => `<div class="card"><h3>${a.icona} ${esc(a.titolo)}</h3><p>${esc(a.trama)}</p>
+    <span class="tag">${esc(a.luogo)}</span><span class="tag">${a.scene.filter(s => s.in.includes(NP.durata)).length} scene</span>
+    <button class="btn p" data-a="avvia" data-id="${a.id}">Gioca questa</button></div>`).join('')}
+  <p class="muted">Altre avventure in arrivo: l'obiettivo è una trentina, più quelle create con l'AI.</p>
+</div>`;
+
+// ---------- eroi ----------
+let NE = null; // eroe in creazione
+const DOMANDE = [
+  {k:'classe', q:'Chi sei?', tipo:'classe'},
+  {k:'creatura', q:'Che creatura sei?', ops:CREATURE},
+  {k:'nome', q:'Come ti chiami?', tipo:'testo', ph:'Più buffo è, meglio è'},
+  {k:'compagno', q:'Il tuo compagno animale o oggetto magico', ops:COMPAGNI},
+  {k:'urlo', q:'Il tuo urlo di battaglia', ops:URLI},
+  {k:'paura', q:'Una cosa che ti fa un po\' paura', ops:PAURE},
+  {k:'sogno', q:'Il tuo sogno in questa avventura', ops:SOGNI},
+  {k:'car', q:'In cosa sei bravissimo (+2), bravino (+1) e una frana (0)?', tipo:'car'},
+];
+S.eroi = () => topBar('Eroi') + `<div class="wrap">
+  <button class="btn p" data-a="creaEroe">➕ Nuovo eroe</button>
+  ${DB.eroi.map(e => { const l = livelloDa(e.medaglie); return `<div class="card" data-a="go" data-s="eroe" data-id="${e.id}"><h3>${esc(e.nome)}</h3>
+    <div class="muted">${esc(classe(e).nome)} · ${esc(e.creatura)} · Livello ${l} (${titoloDa(l)}) · ${e.medaglie} medaglie</div></div>` }).join('') || '<p class="muted">Ancora nessun eroe.</p>'}
+</div>`;
+const classe = e => CLASSI.find(c => c.id === e.classe) || CLASSI[0];
+const cuoriMax = e => 5 + [2,4,6,8,10].filter(l => livelloDa(e.medaglie) >= l).length;
+
+S.creaEroe = () => {
+  const i = NE.step, d = DOMANDE[i];
+  let body = '';
+  if(d.tipo === 'classe') body = CLASSI.map(c => `<button class="btn ${NE.classe === c.id ? 'p' : ''}" style="text-align:left;display:block" data-a="ne" data-k="classe" data-v="${c.id}"><b>${esc(c.nome)}</b><br><span style="font-size:13px;font-weight:400">${esc(c.car)} · ${esc(c.potere)}</span></button>`).join('');
+  else if(d.tipo === 'testo') body = `<input id="neTxt" value="${esc(NE[d.k] || '')}" placeholder="${esc(d.ph)}">`;
+  else if(d.tipo === 'car') body = ['Forza','Furbizia','Fantasia'].map(c => `<label>${c}</label><div class="chips">${[2,1,0].map(v => `<button class="chip ${NE.car[c] === v ? 'on' : ''}" data-a="neCar" data-c="${c}" data-v="${v}">${v ? '+' + v : '0'}</button>`).join('')}</div>`).join('') + '<p class="muted">Un +2, un +1 e uno 0.</p>';
+  else body = `<div class="chips">${d.ops.map(o => `<button class="chip ${NE[d.k] === o ? 'on' : ''}" data-a="ne" data-k="${d.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <label>Oppure inventalo</label><input id="neTxt" value="${esc(d.ops.includes(NE[d.k]) ? '' : NE[d.k] || '')}" placeholder="Scrivi qui">`;
+  return topBar(`Nuovo eroe · ${i + 1}/${DOMANDE.length}`) + `<div class="wrap"><h2>${esc(d.q)}</h2>${body}
+    <button class="btn p" data-a="neNext">${i === DOMANDE.length - 1 ? 'Crea l\'eroe ✨' : 'Avanti →'}</button></div>`;
+};
+
+S.eroe = a => {
+  const e = DB.eroi.find(x => x.id === a.id); if(!e) return topBar('Eroe') + '<div class="wrap">Eroe non trovato</div>';
+  const l = livelloDa(e.medaglie), c = classe(e);
+  return topBar(e.nome) + `<div class="wrap">
+    <div class="card"><h3>${esc(c.nome)}</h3><div class="muted">${esc(e.creatura)} · classe vera: ${esc(c.vera)}</div>
+      <p><b>Livello ${l}</b> · ${titoloDa(l)} · ${e.medaglie}/34 medaglie</p>
+      <p>Forza +${e.car.Forza} · Furbizia +${e.car.Furbizia} · Fantasia +${e.car.Fantasia}</p>
+      <p>❤️ ${cuoriMax(e)} cuori · ⭐ ${e.stelline || 0} stelline</p>
+      <p><b>Potere:</b> ${esc(c.potere)}${l >= 5 ? ' (2 volte per scena)' : ''}</p>
+      <p><b>Compagno:</b> ${esc(e.compagno)}<br><b>Urlo:</b> ${esc(e.urlo)}<br><b>Paura:</b> ${esc(e.paura)}<br><b>Sogno:</b> ${esc(e.sogno)}</p>
+      <p><b>Tesori:</b> ${(e.tesori || []).map(esc).join(', ') || 'nessuno'}</p></div>
+    <button class="btn" data-a="delEroe" data-id="${e.id}">🗑️ Elimina eroe</button>
+  </div>`;
+};
+
+// ---------- master ----------
+function scalaGrinta(f, n){ let g = f.grinta; if(f.boss) g += Math.max(0, n - 4); return g }
+function preparaPartita(avv){
+  const eroi = NP.eroi.map(id => DB.eroi.find(e => e.id === id)).filter(Boolean);
+  const scene = avv.scene.filter(s => s.in.includes(NP.durata));
+  // momenti personali: la paura di ogni eroe compare in una scena centrale, il sogno nella festa
+  const centrali = scene.filter(s => !['gancio','festa'].includes(s.tipo));
+  const momenti = {};
+  eroi.forEach((e, i) => {
+    const s = centrali.length ? centrali[i % centrali.length] : scene[0];
+    (momenti[scene.indexOf(s)] = momenti[scene.indexOf(s)] || []).push(`${e.nome} incontra ${e.paura}: descrivilo in modo buffo e dagli una stellina se lo affronta.`);
+    (momenti[scene.length - 1] = momenti[scene.length - 1] || []).push(`${e.nome} si avvicina al suo sogno: ${e.sogno}. Raccontalo nella festa!`);
+  });
+  const n = eroi.length;
+  DB.partita = {id:uid(), avv:avv.id, titolo:avv.titolo, durata:NP.durata, regole:NP.regole, campagna:NP.campagna || null,
+    eroi:eroi.map(e => e.id), scena:0, momenti, inizio:Date.now(),
+    grinta:scene.map(s => (s.avversari || []).map(f => scalaGrinta(f, n))), stelline:Object.fromEntries(eroi.map(e => [e.id, 0])),
+    quest:0, principale:false};
+  save();
+}
+function partitaScene(){ const p = DB.partita, a = AVVENTURE.find(x => x.id === p.avv); return {p, a, scene:a.scene.filter(s => s.in.includes(p.durata))} }
+
+function mappaSvg(scene, attiva){
+  const W = 340, rowH = 64, H = scene.length * rowH + 10;
+  let g = '';
+  scene.forEach((s, i) => {
+    const y = 10 + i * rowH, x = 70, col = s.tipo === 'boss' ? '#D9433B' : s.tipo === 'enigma' ? '#E9B43A' : s.tipo === 'festa' ? '#F2762E' : '#1FA6A0';
+    if(i < scene.length - 1) g += `<line x1="${x + 100}" y1="${y + 40}" x2="${x + 100}" y2="${y + rowH}" stroke="#7A6A58" stroke-width="3"/>`;
+    g += `<rect x="${x}" y="${y}" width="200" height="40" rx="12" fill="${i === attiva ? col : '#fff'}" stroke="${col}" stroke-width="3"/>
+      <text x="${x + 100}" y="${y + 17}" text-anchor="middle" font-size="11" fill="${i === attiva ? '#fff' : '#7A6A58'}" font-family="Fredoka">${esc(TIPI_SCENA[s.tipo])}</text>
+      <text x="${x + 100}" y="${y + 32}" text-anchor="middle" font-size="13" font-weight="600" fill="${i === attiva ? '#fff' : '#2B2118'}" font-family="Fredoka">${esc(s.titolo.length > 28 ? s.titolo.slice(0, 27) + '…' : s.titolo)}</text>`;
+    if(s.pianoB) g += `<line x1="${x + 200}" y1="${y + 20}" x2="${x + 222}" y2="${y + 20}" stroke="#7A6A58" stroke-dasharray="3 3"/><text x="${x + 226}" y="${y + 24}" font-size="11" fill="#7A6A58" font-family="Fredoka">piano B</text>`;
+    g += `<text x="${x - 12}" y="${y + 26}" text-anchor="end" font-size="14" font-weight="700" fill="#7A6A58" font-family="Fredoka">${i + 1}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+S.master = () => {
+  if(!DB.partita) return topBar('Partita') + '<div class="wrap">Nessuna partita in corso.</div>';
+  const {p, a, scene} = partitaScene(), i = p.scena, s = scene[i];
+  const eroi = p.eroi.map(id => DB.eroi.find(e => e.id === id)).filter(Boolean);
+  const avanz = p.regole === 'avanzate';
+  const prove = (s.prove || []).map(pr => `<li>${esc(pr.cosa)}: d20 + ${esc(avanz ? carAvanzata(pr.car) : pr.car)} contro <b>${pr.diff}</b></li>`).join('');
+  const foes = (s.avversari || []).map((f, k) => {
+    const v = p.grinta[i][k];
+    return `<div class="foe"><b>${esc(f.nome)}<br><span class="muted">Difficoltà ${f.diff} · ${esc(f.buffo)}</span></b>
+      <div class="cnt"><button data-a="grinta" data-k="${k}" data-v="-1">−</button><span>${v}</span><button data-a="grinta" data-k="${k}" data-v="1">+</button></div></div>`;
+  }).join('');
+  const mom = (p.momenti[i] || []).map(m => `<li>${esc(m)}</li>`).join('');
+  return topBar(a.titolo) + `<div class="wrap">
+    <details class="card map"><summary>🗺️ Mappa dell'avventura</summary>${mappaSvg(scene, i)}<p class="muted">Una traccia, non un binario: se i ragazzi prendono un'altra strada, usa il piano B e torna sulla scena dopo.</p></details>
+    <div class="card scene ${s.tipo === 'boss' ? 'boss' : s.tipo === 'enigma' ? 'enigma' : s.tipo === 'festa' ? 'festa' : ''}">
+      <div class="muted">Scena ${i + 1} di ${scene.length} · ${esc(TIPI_SCENA[s.tipo])}</div>
+      <h2>${esc(s.titolo)}</h2>
+      <div class="say">📣 ${esc(s.leggi)}</div>
+      ${s.succede ? `<p>${esc(s.succede)}</p>` : ''}
+      ${prove ? `<h3>Prove</h3><ul>${prove}</ul>` : ''}
+      ${s.enigma ? `<h3>Enigma</h3><p><b>${esc(s.enigma.domanda)}</b></p><details><summary>Indizi (uno ogni due minuti)</summary><ol>${s.enigma.indizi.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details><details><summary>Risposta</summary><p><b>${esc(s.enigma.risposta)}</b></p></details>` : ''}
+      ${foes ? `<h3>Avversari · Grinta</h3>${foes}<p class="muted">Ogni successo toglie Grinta: colpi (1, o 2 con 5-6 al d6) e sfide pazze. ${avanz ? 'Con le regole avanzate usa CA e PF dal regolamento.' : ''}</p>
+        <button class="btn sm" data-a="pazza">🤪 Sfida pazza a caso</button>` : ''}
+      ${mom ? `<h3>Momenti dei ragazzi</h3><ul>${mom}</ul>` : ''}
+      ${s.pianoB ? `<details><summary>🛟 Piano B</summary><p>${esc(s.pianoB)}</p></details>` : ''}
+      ${s.tesoro ? `<p><b>🎁 Tesoro:</b> ${esc(s.tesoro)}</p>` : ''}
+    </div>
+    <div class="card"><h3>Stelline</h3>${eroi.map(e => `<div class="foe"><b>${esc(e.nome)}</b><div class="cnt"><button data-a="stella" data-id="${e.id}" data-v="-1">−</button><span>⭐ ${p.stelline[e.id] || 0}</span><button data-a="stella" data-id="${e.id}" data-v="1">+</button></div></div>`).join('')}</div>
+    <div class="row">
+      ${i > 0 ? '<button class="btn" style="flex:1" data-a="scena" data-v="-1">← Scena prima</button>' : ''}
+      ${i < scene.length - 1 ? '<button class="btn p" style="flex:1" data-a="scena" data-v="1">Scena dopo →</button>' : '<button class="btn o" style="flex:1" data-a="go" data-s="fine">🏆 Medaglie e fine</button>'}
+    </div>
+    <button class="btn" data-a="caos">🌀 Tabella del Caos (d6)</button>
+    <button class="btn" data-a="abbandona">Chiudi la partita senza salvare</button>
+  </div><button class="dice" data-a="dadi">d20</button>`;
+};
+const carAvanzata = c => ({Forza:'FOR', Furbizia:'DES', Fantasia:'CAR'}[c] || c);
+
+S.fine = () => {
+  const {p} = partitaScene();
+  const eroi = p.eroi.map(id => DB.eroi.find(e => e.id === id)).filter(Boolean);
+  return topBar('Medaglie') + `<div class="wrap">
+    <div class="card"><p>Ogni eroe prende <b>1 medaglia</b> per aver partecipato.</p>
+      <label><input type="checkbox" id="fPrinc" style="width:auto" ${p.principale ? 'checked' : ''}> Missione principale completata (+1 a tutti)</label>
+      <label>Quest secondarie completate (+1 a tutti per ognuna)</label>
+      <div class="cnt"><button data-a="quest" data-v="-1">−</button><span>${p.quest}</span><button data-a="quest" data-v="1">+</button></div></div>
+    <div class="card"><h3>Chi ha giocato</h3>${eroi.map(e => `<p>${esc(e.nome)}: liv. ${livelloDa(e.medaglie)}, ⭐ ${p.stelline[e.id] || 0} stelline guadagnate</p>`).join('')}</div>
+    <button class="btn o" data-a="chiudi">🏆 Assegna e salva</button></div>`;
+};
+
+// ---------- campagne ----------
+S.campagne = () => topBar('Campagne') + `<div class="wrap">
+  <div class="card"><label>Nuova campagna</label><input id="cNome" placeholder="Es. Le avventure del Regno Ranocchio"><button class="btn p" data-a="nuovaCamp">Crea</button></div>
+  ${DB.campagne.map(c => `<div class="card"><h3>${esc(c.nome)}</h3><p class="muted">${c.sessioni.length} sessioni</p>
+    ${c.sessioni.slice().reverse().map(s => `<div class="foe"><b>${esc(s.titolo)}<br><span class="muted">${new Date(s.data).toLocaleDateString('it-IT')} · ${esc(s.eroi.join(', '))}</span></b><span>+${s.medaglie} 🏅</span></div>`).join('')}</div>`).join('')}
+</div>`;
+
+S.libreria = () => topBar('Avventure') + `<div class="wrap">${AVVENTURE.map(a => `<div class="card"><h3>${a.icona} ${esc(a.titolo)}</h3><p>${esc(a.trama)}</p><p class="muted">Cattivo: ${esc(a.cattivo)} · ${esc(a.luogo)}</p>
+  <details><summary>Le scene</summary><ol>${a.scene.map(s => `<li>${esc(s.titolo)} <span class="tag">${esc(TIPI_SCENA[s.tipo])}</span> <span class="tag">${s.in.split('').map(k => DURATE[k].nome).join(', ')}</span></li>`).join('')}</ol></details></div>`).join('')}</div>`;
+
+S.regole = () => topBar('Regole rapide') + `<div class="wrap">
+  <div class="card"><h3>La prova</h3><p>d20 + caratteristica contro la difficoltà: <b>8</b> facile, <b>12</b> normale, <b>16</b> difficile. 20 = Colpo Leggendario, 1 = Pasticcio Comico.</p></div>
+  <div class="card"><h3>Il d6</h3><p>Danni (1, o 2 con 5-6), Aiutino di un amico (+d6 una volta per scena), Tabella del Caos.</p></div>
+  <div class="card"><h3>Grinta</h3><p>Gli avversari hanno la Grinta: la abbassa qualsiasi successo, spada o sfida pazza. Vinti menando scappano, vinti ridendo diventano amici.</p></div>
+  <div class="card"><h3>Cuori e stelline</h3><p>5 cuori, a zero si sviene in modo buffo e si torna al turno dopo. Una stellina = ritirare un dado o +5.</p></div>
+  <div class="card"><h3>Livelli</h3><p>Medaglie: ${LIVELLI.map((m, i) => `liv. ${i + 1} a ${m}`).join(' · ')}.</p></div>
+  <p class="muted">Il regolamento completo, con il livello avanzato, è nel documento del progetto.</p></div>`;
+
+S.impostazioni = () => topBar('Impostazioni') + `<div class="wrap">
+  <div class="card"><h3>Aggiornamenti</h3><p>Versione installata: v${VERSION}${UPD.remote ? `, disponibile la v${esc(UPD.remote)}` : ''}</p>
+    <button class="btn ${UPD.remote ? 'p' : ''}" data-a="ver">${UPD.remote ? 'Aggiorna ora' : 'Verifica aggiornamenti'}</button>
+    <button class="btn" data-a="scaricaApp">⬇️ Scarica l'app</button></div>
+  <div class="card"><h3>Stampante termica</h3><p class="muted">Stampa di mostri, PNG e oggetti sulla NetumScan: in arrivo nella prossima versione.</p></div>
+  <div class="card"><h3>Avventure con l'AI</h3><p class="muted">In arrivo: avventure nuove generate su misura per il gruppo.</p></div>
+  <div class="card"><h3>Dati</h3><button class="btn" data-a="esporta">💾 Copia un backup dei dati</button></div>
+</div>`;
+
+function render(){
+  const c = cur(); if(!c) return;
+  const f = S[c.screen] || S.home;
+  $('#app').innerHTML = f(c.args);
+  window.scrollTo(0, 0);
+}
+
+/* ===================== AZIONI ===================== */
+function dadiOv(res){
+  openOv(`<h2>Dadi</h2>${res ? `<div class="big">${res}</div>` : ''}<div class="grid2">
+    <button class="btn p" data-a="tira" data-v="20">Tira d20</button><button class="btn o" data-a="tira" data-v="6">Tira d6</button></div>
+    <button class="btn" data-a="chiudiOv">Chiudi</button>`);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if(!t) return;
+  const a = t.dataset.a, d = t.dataset;
+  switch(a){
+    case 'back': back(); break;
+    case 'go': go(d.s, {id:d.id}); break;
+    case 'nuova': NP = {durata:'C', regole:'base', campagna:'', eroi:[]}; go('nuova'); break;
+    case 'np': NP[d.k] = d.v; render(); break;
+    case 'npEroe': NP.eroi = NP.eroi.includes(d.id) ? NP.eroi.filter(x => x !== d.id) : NP.eroi.concat(d.id); render(); break;
+    case 'creaEroe': NE = {step:0, car:{}}; go('creaEroe'); break;
+    case 'ne': NE[d.k] = d.v; const tx = $('#neTxt'); if(tx) tx.value = ''; render(); break;
+    case 'neCar': { const v = +d.v; Object.keys(NE.car).forEach(k => { if(NE.car[k] === v) delete NE.car[k] }); NE.car[d.c] = v; render(); break }
+    case 'neNext': {
+      const q = DOMANDE[NE.step], tx = $('#neTxt');
+      if(tx && tx.value.trim()) NE[q.k] = tx.value.trim();
+      if(q.tipo === 'car' && Object.keys(NE.car).length < 3) return toast('Scegli un valore per tutte e tre');
+      if(q.tipo !== 'car' && !NE[q.k]) return toast('Scegli o scrivi qualcosa');
+      if(NE.step < DOMANDE.length - 1){ NE.step++; render(); break }
+      const eroe = {id:uid(), classe:NE.classe, creatura:NE.creatura, nome:NE.nome, compagno:NE.compagno, urlo:NE.urlo, paura:NE.paura, sogno:NE.sogno, car:NE.car, medaglie:0, stelline:0, tesori:[]};
+      DB.eroi.push(eroe); if(NP) NP.eroi.push(eroe.id); save(); toast(`${eroe.nome} è pronto all'avventura!`); history.back(); break;
+    }
+    case 'delEroe': if(confirmTwice(t)){ DB.eroi = DB.eroi.filter(x => x.id !== d.id); save(); history.back() } break;
+    case 'scegliAvv': if(NP.eroi.length) go('scegli'); break;
+    case 'sorpresa': preparaPartita(pick(AVVENTURE)); go('master'); break;
+    case 'avvia': preparaPartita(AVVENTURE.find(x => x.id === d.id)); go('master'); break;
+    case 'scena': { const {scene} = partitaScene(); DB.partita.scena = Math.max(0, Math.min(scene.length - 1, DB.partita.scena + +d.v)); save(); render(); break }
+    case 'grinta': { const g = DB.partita.grinta[DB.partita.scena]; g[+d.k] = Math.max(0, g[+d.k] + +d.v); save(); render(); if(g[+d.k] === 0) toast('Grinta a zero: sfida vinta! 🎉'); break }
+    case 'stella': DB.partita.stelline[d.id] = Math.max(0, (DB.partita.stelline[d.id] || 0) + +d.v); save(); render(); break;
+    case 'pazza': { const r = rnd(6); toast(`d6 = ${r + 1}: ${SFIDE_PAZZE[r]}`, 3500); break }
+    case 'caos': { const r = rnd(6); toast(`d6 = ${r + 1}: ${CAOS[r]}`, 4000); break }
+    case 'dadi': dadiOv(); break;
+    case 'tira': { const n = +d.v, r = rnd(n) + 1; dadiOv(n === 20 && r === 20 ? '20 ✨' : n === 20 && r === 1 ? '1 🙈' : r); if(navigator.vibrate) navigator.vibrate(30); break }
+    case 'chiudiOv': closeOv(); break;
+    case 'quest': DB.partita.quest = Math.max(0, DB.partita.quest + +d.v); save(); render(); break;
+    case 'chiudi': {
+      const p = DB.partita; p.principale = !!($('#fPrinc') && $('#fPrinc').checked);
+      const med = 1 + (p.principale ? 1 : 0) + p.quest, nomi = [];
+      p.eroi.forEach(id => { const e = DB.eroi.find(x => x.id === id); if(!e) return; const prima = livelloDa(e.medaglie); e.medaglie = Math.min(34, e.medaglie + med); e.stelline = (e.stelline || 0) + (p.stelline[id] || 0); nomi.push(e.nome); if(livelloDa(e.medaglie) > prima) toast(`${e.nome} sale al livello ${livelloDa(e.medaglie)}! 🎉`, 3500) });
+      if(p.campagna){ const c = DB.campagne.find(x => x.id === p.campagna); if(c) c.sessioni.push({titolo:p.titolo, data:Date.now(), eroi:nomi, medaglie:med}) }
+      DB.partita = null; save(); goHome(); break;
+    }
+    case 'abbandona': if(confirmTwice(t)){ DB.partita = null; save(); goHome() } break;
+    case 'nuovaCamp': { const n = ($('#cNome').value || '').trim(); if(!n) return toast('Dai un nome alla campagna'); DB.campagne.push({id:uid(), nome:n, sessioni:[]}); save(); render(); break }
+    case 'ver': UPD.remote ? applyUpdate() : checkUpdate(true); break;
+    case 'scaricaApp': if(window.APP_REPO) location.href = `https://github.com/${window.APP_REPO}/releases/latest`; else toast('Link non disponibile in questa versione'); break;
+    case 'esporta': copia(JSON.stringify(DB)); break;
+  }
+});
+function confirmTwice(btn){ if(btn.dataset.ok){ return true } btn.dataset.ok = 1; const o = btn.textContent; btn.textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { btn.textContent = o; delete btn.dataset.ok }, 3000); return false }
+async function copia(t){ try{ await navigator.clipboard.writeText(t); toast('Backup copiato negli appunti') }catch(e){ toast('Non riesco a copiare') } }
+
+/* ===================== AGGIORNAMENTI ===================== */
+// Prima provo ad aggiornare solo la pagina (pochi kB, niente file sul telefono).
+// Se cambia la parte nativa scarico l'APK nella cache privata dell'app con il modulo Updater, poi apro l'installatore.
+const UPD = {remote:null, html:null, native:false};
+const cmpVer = (a, b) => { a = a.split('.'); b = b.split('.'); for(let i = 0; i < 3; i++){ const d = (+a[i] || 0) - (+b[i] || 0); if(d) return d } return 0 };
+const fetchT = (u, o, ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms || 10000); return fetch(u, Object.assign({signal:c.signal}, o)) };
+async function checkUpdate(manual){
+  if(!window.APP_REPO){ if(manual) toast('Aggiornamenti disponibili solo nell\'app installata'); return }
+  if(manual) toast('Verifico gli aggiornamenti…');
+  try{
+    const r = await fetchT(`https://api.github.com/repos/${window.APP_REPO}/releases/latest`, {cache:'no-store'});
+    const tag = ((await r.json()).tag_name || '').replace(/^v/, ''); if(!tag) throw new Error();
+    UPD.html = null; UPD.native = false;
+    if(cmpVer(tag, VERSION) > 0){
+      const hr = await fetchT(`https://raw.githubusercontent.com/${window.APP_REPO}/v${tag}/index.html`, {cache:'no-store'}, 30000);
+      const h = hr.ok ? await hr.text() : '';
+      const hv = h.match(/var APPV = '([\d.]+)', APPN = (\d+)/) || [];
+      if(/<\/html>\s*$/.test(h) && hv[1] === tag && +hv[2] <= window.BUNDLEN) UPD.html = h; else UPD.native = true;
+    }
+    UPD.remote = cmpVer(tag, VERSION) > 0 ? tag : null;
+    if(manual) toast(UPD.remote ? 'Disponibile la versione ' + UPD.remote : 'Hai già l\'ultima versione');
+    if(cur() && ['home','impostazioni'].includes(cur().screen)) render();
+  }catch(e){ if(manual) toast('Non riesco a controllare: sei connesso?') }
+}
+async function applyUpdate(){
+  if(UPD.html){
+    try{ localStorage.setItem('dd-live', UPD.html); localStorage.setItem('dd-livever', UPD.remote); localStorage.setItem('dd-liven', String(window.BUNDLEN)); localStorage.removeItem('dd-liveok'); toast('Aggiorno…'); setTimeout(() => location.reload(), 400); return }catch(e){}
+  }
+  if(!(NATIVE && P.Updater)){ toast('Scarica la nuova versione dalla pagina dell\'app'); return }
+  const url = `https://github.com/${window.APP_REPO}/releases/download/v${UPD.remote}/DraghettiEDadini.apk`;
+  openOv(`<h2>Aggiornamento v${esc(UPD.remote)}</h2><p>Scarico la nuova versione…</p><div class="bar"><i id="upBar"></i></div><p class="muted" id="upTxt">0%</p><button class="btn" data-a="annullaUp">Annulla</button>`);
+  const l = await P.Updater.addListener('progress', p => { const b = $('#upBar'), t = $('#upTxt'); if(b && p.pct >= 0) b.style.width = p.pct + '%'; if(t) t.textContent = p.pct >= 0 ? p.pct + '%' : Math.round(p.done / 1e6) + ' MB' });
+  try{ await P.Updater.download({url}); closeOv(); const r = await P.Updater.install(); if(r && r.needsPermission) toast('Consenti l\'installazione di app da questa fonte, poi tocca di nuovo Aggiorna', 5000) }
+  catch(e){ closeOv(); if(!/annullato/.test(String(e && e.message))) toast('Aggiornamento non riuscito: riprova più tardi', 3500) }
+  finally{ l && l.remove && l.remove() }
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-a="annullaUp"]') && P.Updater){ P.Updater.cancel(); closeOv() } });
+
+/* ===================== AVVIO ===================== */
+(function(){
+  const fail = localStorage.getItem('dd-livefail');
+  if(fail){ localStorage.removeItem('dd-livefail'); setTimeout(() => toast('La v' + fail + ' non è partita: torno alla versione installata', 4000), 900) }
+  const last = localStorage.getItem('dd-lastver');
+  if(last && last !== VERSION) setTimeout(() => toast('Aggiornata alla versione ' + VERSION, 3000), 800);
+  try{ localStorage.setItem('dd-lastver', VERSION) }catch(e){}
+  if(window.__LIVE) localStorage.setItem('dd-liveok', '1');
+})();
+stack = [{screen:'home', args:{}}]; history.replaceState({n:1}, '');
+render();
+setTimeout(() => checkUpdate(false), 2500);
+</script>
+</body>
+</html>
