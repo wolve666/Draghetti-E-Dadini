@@ -1,0 +1,6 @@
+{
+  "appId": "it.draghettiedadini.app",
+  "appName": "Draghetti e Dadini",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

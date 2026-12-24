@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script>
+// versione di questa pagina e della parte nativa (APPN sale solo quando cambia il codice Java)
+var APPV = '0.3.2', APPN = 1;
+// aggiornamento in app: se è stata scaricata una pagina più nuova e compatibile, parte quella
+(function(){
+  if(window.__LIVE) return;
+  window.BUNDLEV = APPV; window.BUNDLEN = APPN;
+  try{
+    var L = localStorage, h = L.getItem('dd-live'), v = L.getItem('dd-livever'), n = +L.getItem('dd-liven') || 1;
+    var newer = function(a, b){ a = a.split('.'); b = b.split('.'); for(var i = 0; i < 3; i++){ if((+a[i]||0) !== (+b[i]||0)) return (+a[i]||0) > (+b[i]||0) } return false };
+    if(!h || !v) return;
+    if(!newer(v, APPV) || n > APPN || L.getItem('dd-liveok') === '0'){
+      if(L.getItem('dd-liveok') === '0') L.setItem('dd-livefail', v);
+      ['dd-live','dd-livever','dd-liven','dd-liveok'].forEach(function(k){ L.removeItem(k) });
+      return;
+    }
+    L.setItem('dd-liveok', '0');
+    window.__LIVE = v;
+    document.write(h + '<plaintext style="display:none">');
+  }catch(e){}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0F5D5C">
+<title>Draghetti e Dadini</title>
+<script src="app-config.js"></script>
+<style>
+@font-face{font-family:"Titolo";src:url("assets/font/LuckiestGuy.ttf")}
+@font-face{font-family:"Fredoka";src:url("assets/font/Fredoka.ttf");font-weight:300 700}
+@font-face{font-family:"Mano";src:url("assets/font/PatrickHand.ttf")}
+@font-face{font-family:"Fell";src:url("assets/font/Fell.woff2")}
+@font-face{font-family:"Fell";font-style:italic;src:url("assets/font/FellItalic.woff2")}
+:root{
+  --paper:#FBF3DF; --paper2:#FFFAF0; --edge:#E2CFA6; --ink:#3B2A18; --muted:#7A6852;
+  --teal:#22B5AD; --teal-d:#0F5D5C; --teal-dd:#083B3B; --orange:#FF8A3D; --orange-d:#B85A17; --gold:#E9B84A; --red:#C8433B;
+  --sa-t:env(safe-area-inset-top,0px); --sa-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+html,body{margin:0;color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;font-size:16px}
+html{background:var(--paper)}
+body{padding-top:var(--sa-t);padding-bottom:calc(var(--sa-b) + 24px);min-height:100vh;background:var(--paper)}
+/* bordo delle pagine a destra e ombra della rilegatura a sinistra */
+body.page::before{content:"";position:fixed;left:0;top:0;bottom:0;width:16px;background:linear-gradient(90deg,#0000001a,transparent);pointer-events:none;z-index:1}
+body.page::after{content:"";position:fixed;right:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(90deg,#E7D7B3 0 1px,var(--paper) 1px 3px);pointer-events:none;z-index:1}
+html.cover{background:#0A4142}
+body.cover{background:radial-gradient(130% 70% at 30% 0%,#1F8A86,#0F5D5C 55%,#0A4142);min-height:100vh}
+h1,h2,h3{font-weight:400;margin:.2em 0}
+h1,h2{font-family:"Titolo";letter-spacing:.5px;color:var(--teal-d)} h1{font-size:28px} h2{font-size:24px;line-height:1.05}
+h3{font:italic 19px "Fell";color:#C96A1F;margin:.1em 0 .3em}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:10px;padding:10px 66px 10px 18px;border-bottom:1.5px dashed var(--edge)}
+.top h2{flex:1;margin:0;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .rib{position:absolute;top:calc(-1 * var(--sa-t));right:26px;width:26px;height:calc(70px + var(--sa-t));background:var(--teal);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
+.back{border:0;background:var(--teal-d);color:var(--gold);border-radius:12px;width:42px;height:42px;font-size:20px;box-shadow:0 3px 0 var(--teal-dd);flex:none}
+.wrap{padding:14px 22px 14px 22px;max-width:720px;margin:0 auto;position:relative;z-index:2}
+.card{background:var(--paper2);border:1.5px solid var(--edge);border-radius:6px;padding:14px;margin:12px 0;box-shadow:0 2px 0 var(--edge)}
+.card.box{border:2px solid var(--ink);border-radius:4px;margin-top:22px;position:relative;box-shadow:none}
+.card.box>.lbl{position:absolute;top:-12px;left:12px;background:var(--paper);padding:0 6px;font:italic 16px "Fell";color:#C96A1F}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:13px;font:600 17px "Fredoka";background:var(--paper2);color:var(--ink);border:2px solid var(--ink);margin:10px 0;box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.p{background:var(--teal-d);border-color:var(--teal-dd);color:#fff;box-shadow:0 4px 0 var(--teal-dd)}
+.btn.o{background:linear-gradient(#FFB15A,var(--orange));border-color:var(--orange-d);color:#fff;box-shadow:0 4px 0 var(--orange-d)}
+.btn.sm{padding:7px 12px;font-size:15px;width:auto;display:inline-flex;margin:4px 4px 4px 0}
+.btn.link{border:0;box-shadow:none;background:none;font:italic 17px "Fell";color:var(--muted);text-decoration:underline}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:2px solid var(--ink);background:var(--paper2);border-radius:9px 11px 8px 10px;padding:5px 12px;font:17px "Mano";color:var(--ink)}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal-d)}
+input,textarea,select{width:100%;font:500 16px "Fredoka";padding:12px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);outline:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal-d);vertical-align:middle}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.muted{color:var(--muted);font-size:14px}
+.mano{font:17px/1.25 "Mano";color:var(--muted)}
+.tag{display:inline-block;font:15px "Mano";padding:1px 8px;border-radius:5px;background:#FFE1CF;margin:2px;transform:rotate(-1deg)}
+.orn{text-align:center;color:#C99A3A;letter-spacing:8px;margin:8px 0}
+/* capitolo */
+.capn{font:italic 18px "Fell";color:#C96A1F;letter-spacing:1px}
+.say{font:italic 20px/1.3 "Fell";color:#2C3E3C;margin:6px 0 4px}
+.say::first-letter{font:normal 50px/.8 "Titolo";float:left;color:var(--orange);margin:6px 7px 0 0;text-shadow:2px 2px 0 var(--teal-d)}
+.foe{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 0}
+.foe+.foe{border-top:1.5px dashed #D8C6A6}
+.foe b{flex:1;font-weight:600}
+.foe .mano{font-size:16px;display:block;font-weight:400}
+.gr{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}.gr i{width:12px;height:12px;transform:rotate(45deg);border:1.5px solid var(--ink);background:var(--orange)}.gr i.e{background:none}
+.cnt{display:flex;align-items:center;gap:6px}
+.cnt button{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--paper2);font-size:19px;font-weight:700;color:var(--ink)}
+.cnt span{min-width:30px;text-align:center;font-weight:700;font-size:18px}
+.note{margin:18px 10px 6px;background:#FFF6A8;padding:12px 14px;font:17px/1.25 "Mano";color:#4A3D12;transform:rotate(1.2deg);box-shadow:0 6px 10px #0002;position:relative}
+.note::before{content:"";position:absolute;top:-9px;left:40%;width:60px;height:18px;background:#ffffffaa;transform:rotate(-4deg)}
+.note b{display:block;font:italic 16px "Fell";color:#C96A1F}
+ul,ol{padding-left:22px;margin:6px 0} li{margin:4px 0}
+details summary{font:italic 17px "Fell";color:var(--teal-d);cursor:pointer;padding:6px 0}
+.stars{color:var(--gold);letter-spacing:2px}
+/* piè di pagina del capitolo */
+.pfoot{position:fixed;left:0;right:0;bottom:0;height:calc(110px + var(--sa-b));z-index:6;pointer-events:none;background:linear-gradient(#FBF3DF00,#FBF3DF 55%)}
+.pfoot>*{pointer-events:auto}
+.pfoot .prev{position:absolute;left:18px;bottom:calc(var(--sa-b) + 16px);background:none;border:0;font:italic 17px "Fell";color:var(--muted);padding:6px}
+.pfoot .pnum{position:absolute;left:0;right:0;bottom:calc(var(--sa-b) + 20px);text-align:center;font:italic 16px "Fell";color:var(--muted);pointer-events:none}
+.curl{position:absolute;right:0;bottom:0;width:170px;height:calc(120px + var(--sa-b));border:0;background:linear-gradient(135deg,transparent 50%,#E9D9B5 50%,#D8C497 61%,var(--teal-d) 61%);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 16px calc(var(--sa-b) + 16px) 0;color:var(--gold);font:16px/1.05 "Titolo";letter-spacing:.4px;text-align:right;filter:drop-shadow(-3px -3px 4px #0002)}
+.curl.end{background:linear-gradient(135deg,transparent 50%,#F5D7B0 50%,#E8B98A 61%,var(--orange) 61%);color:#fff}
+.dice{position:fixed;left:10px;bottom:calc(var(--sa-b) + 52px);z-index:7;border:0;background:none;padding:0;display:flex;align-items:center}
+.dice img{width:82px;filter:drop-shadow(0 5px 6px #0005)}
+.dice span{font:15px "Titolo";color:#fff;background:var(--orange);border-radius:10px;padding:3px 10px;margin-left:-14px;box-shadow:0 3px 0 var(--orange-d)}
+.withfoot{padding-bottom:180px}
+/* copertina */
+.cov{min-height:calc(100vh - var(--sa-t));padding:14px 16px 24px;position:relative;max-width:560px;margin:0 auto}
+.cov::before{content:"";position:absolute;inset:4px 8px;border:2px solid #E9B84A88;border-radius:26px;pointer-events:none}
+.cov::after{content:"";position:absolute;inset:10px 14px;border:1px dashed #E9B84A55;border-radius:22px;pointer-events:none}
+.ttl{text-align:center;position:relative;z-index:1;padding-top:8px}
+.ver{display:inline-block;font:13px "Fredoka";color:#FFE3A0;border:1px solid #E9B84A88;border-radius:999px;padding:5px 12px;background:#0006}
+.ver.new{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+.ttl h1{font:32px/.95 "Titolo";margin:12px 0 0;color:#FFD56B;text-shadow:0 2px 0 #8A5A10,0 4px 10px #0007;letter-spacing:1px}
+.ttl h1 em{font-style:normal;color:#FF9A4A}
+.ttl p{font:italic 17px "Fell";color:#CFE9E5;margin:4px 0 0}
+.medal{width:128px;height:128px;margin:12px auto -24px;border-radius:50%;background:radial-gradient(#FFF6DF,#F3DFB4);border:5px solid var(--gold);box-shadow:0 0 0 4px var(--teal-d),0 0 0 7px #E9B84A88,0 12px 24px #0008;display:grid;place-items:center;position:relative;z-index:3}
+.medal img{width:112px}
+.ipg{position:relative;z-index:2;margin:0 12px 0 6px;background:var(--paper);border-radius:6px 16px 16px 6px;box-shadow:4px 0 0 #EFE2C2,8px 0 0 #E4D3AD,12px 2px 0 #D8C497,0 18px 30px #0008;padding:34px 18px 16px 24px}
+.ipg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#0002,transparent);border-radius:6px 0 0 6px}
+.ipg .rib{position:absolute;top:-12px;right:24px;width:32px;height:64px;background:var(--orange);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.ipg h2{font:italic 24px "Fell";color:var(--teal-d);margin:0}
+.idx{display:flex;align-items:baseline;gap:8px;padding:10px 0;font:600 17px "Fredoka";width:100%;background:none;border:0;color:var(--ink);text-align:left}
+.idx .n{font:17px "Fell";color:#C96A1F;width:30px;flex:none}
+.idx .dl{flex:1;border-bottom:2px dotted #C9B48A;transform:translateY(-4px);min-width:10px}
+.idx .pg{font:italic 16px "Fell";color:var(--muted);font-weight:400;white-space:nowrap}
+.mark{width:100%;margin-top:6px;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--edge);border-radius:12px;padding:8px 10px;text-align:left;color:var(--ink)}
+.mark .s{width:8px;align-self:stretch;background:var(--teal);border-radius:3px;flex:none}
+.mark b{display:block;font-size:15px}.mark .mano{font-size:16px}
+.mark .goi{margin-left:auto;font:italic 16px "Fell";color:var(--teal-d);white-space:nowrap}
+.ipg .end{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px}
+.ipg .end img{width:92px}
+.newb{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;background:linear-gradient(#FFB15A,var(--orange));color:#fff;font:18px "Titolo";letter-spacing:.5px;padding:14px 22px;border-radius:16px;border:0;box-shadow:0 5px 0 var(--orange-d),0 12px 20px #0007;white-space:nowrap;font-size:clamp(14px,4.4vw,18px);max-width:100%}
+.seal{width:30px;height:30px;border-radius:50%;background:radial-gradient(#E0473F,#A82222);box-shadow:inset 0 0 0 3px #c33,0 2px 0 #6b1010;display:grid;place-items:center;font-size:14px;color:#FFD7CF}
+/* finestre */
+.ov{position:fixed;inset:0;background:#0A2E2Ecc;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:20px 20px calc(var(--sa-b) + 18px);max-height:88vh;overflow:auto;position:relative;box-shadow:0 -8px 30px #0006}
+.sheet::before{content:"";position:absolute;top:0;right:30px;width:24px;height:54px;background:var(--orange);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.dmed{width:170px;height:170px;margin:4px auto;border-radius:50%;background:radial-gradient(#FFF6DF,#F3DFB4);border:5px solid var(--gold);display:grid;place-items:center;position:relative}
+.dpeek{position:absolute;left:8px;top:120px;width:92px;filter:drop-shadow(0 5px 6px #0005)}
+.big{font:78px "Titolo";text-align:center;color:var(--teal-d);position:relative;text-shadow:3px 3px 0 var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sa-b) + 120px);background:var(--teal-d);color:#FFE3A0;padding:12px 16px;border-radius:12px;z-index:30;font:17px "Mano";max-width:90vw;box-shadow:0 6px 16px #0005;border:1.5px solid var(--gold)}
+.bar{height:12px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper2);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0}
+.map svg{width:100%;height:auto}
+.hero-logo{display:block;width:150px;margin:8px auto 0}
+/* animazione di avvio: un d20 rotola, fa 20 e il draghetto salta fuori ad abbracciarlo */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(130% 70% at 30% 0%,#1F8A86,#0F5D5C 55%,#0A4142);animation:spOut .45s ease-in 3.2s forwards;overflow:hidden}
+#splash.via{animation:spOut .3s ease-in forwards}
+.sp-stage{position:relative;width:240px;height:240px}
+.sp-ombra{position:absolute;left:66px;top:236px;width:108px;height:16px;border-radius:50%;background:#0006;filter:blur(3px);animation:spOmbra 1.4s linear forwards,spFadeOut .3s ease 1.85s forwards}
+.sp-dado{position:absolute;left:56px;top:112px;width:128px;height:128px;animation:spRotola 1.4s linear forwards}
+.sp-dado svg{width:100%;height:100%;display:block;animation:spGira 1.4s cubic-bezier(.25,.6,.4,1) forwards,spPulsa .5s ease 1.4s,spFadeOut .25s ease 1.85s forwards;filter:drop-shadow(0 6px 6px #0006)}
+.sp-raggi{position:absolute;left:120px;top:176px;width:0;height:0}
+.sp-raggi i{position:absolute;left:-3px;top:-150px;width:6px;height:60px;border-radius:3px;background:linear-gradient(#FFF3C4,#FFD56B00);transform-origin:3px 150px;opacity:0;animation:spRaggio .7s ease-out 1.4s forwards}
+.sp-alone{position:absolute;left:120px;top:176px;width:20px;height:20px;margin:-10px;border-radius:50%;border:4px solid #FFD56B;opacity:0;animation:spAlone .7s ease-out 1.4s forwards}
+.sp-drago{position:absolute;left:0;top:0;width:240px;transform-origin:50% 73%;transform:scale(.4);opacity:0;animation:spDrago .8s cubic-bezier(.2,1.5,.4,1) 1.6s forwards}
+.sp-lampo{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#FFE9A0cc,#FFD56B33 35%,transparent 65%);opacity:0;animation:spLampo .8s ease-out 1.38s forwards;pointer-events:none}
+.sp-tit{margin-top:30px;font:31px/1 "Titolo";color:#FFD56B;text-shadow:0 3px 0 #8A5A10,0 6px 14px #0007;letter-spacing:1px;white-space:nowrap}
+.sp-tit span{display:inline-block;opacity:0;transform:translateY(-30px) rotate(-12deg);animation:spLet .5s cubic-bezier(.2,1.6,.4,1) forwards}
+.sp-tit .a{color:#FF9A4A}
+.sp-sub{margin-top:10px;font:italic 17px "Fell";color:#CFE9E5;opacity:0;animation:spFade .6s ease 2.5s forwards}
+@keyframes spRotola{0%{transform:translate(-330px,-260px)}18%{transform:translate(-230px,0)}38%{transform:translate(-130px,-110px)}55%{transform:translate(-60px,0)}70%{transform:translate(-25px,-38px)}82%{transform:translate(-8px,0)}90%{transform:translate(-2px,-8px)}100%{transform:translate(0,0)}}
+@keyframes spGira{0%{transform:rotate(-900deg)}100%{transform:rotate(0)}}
+@keyframes spOmbra{0%{transform:translateX(-330px) scale(.3);opacity:0}18%{transform:translateX(-230px) scale(1);opacity:1}38%{transform:translateX(-130px) scale(.55)}55%{transform:translateX(-60px) scale(1)}70%{transform:translateX(-25px) scale(.8)}82%,100%{transform:translateX(0) scale(1);opacity:1}}
+@keyframes spPulsa{40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes spRaggio{0%{opacity:0;transform:rotate(var(--r)) translateY(60px) scaleY(.3)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--r)) translateY(-10px) scaleY(1)}}
+@keyframes spAlone{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(14)}}
+@keyframes spDrago{0%{opacity:0;transform:scale(.4)}25%{opacity:1}60%{transform:scale(1.1) translateY(-8px) rotate(-3deg)}80%{transform:scale(.97) rotate(2deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes spLampo{15%{opacity:1}100%{opacity:0}}
+@keyframes spLet{to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spFadeOut{to{opacity:0}}
+@keyframes spOut{to{opacity:0;transform:scale(1.08);visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash{animation:spOut .3s ease 1s forwards}#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="sp-lampo"></div>
+  <div class="sp-stage"><div class="sp-ombra"></div><div class="sp-raggi"><i style="--r:0deg"></i><i style="--r:30deg"></i><i style="--r:60deg"></i><i style="--r:90deg"></i><i style="--r:120deg"></i><i style="--r:150deg"></i><i style="--r:180deg"></i><i style="--r:210deg"></i><i style="--r:240deg"></i><i style="--r:270deg"></i><i style="--r:300deg"></i><i style="--r:330deg"></i></div><div class="sp-alone"></div><img class="sp-drago" src="assets/img/drago_d20.png" alt=""><div class="sp-dado"><svg viewBox="-52 -52 104 104"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0566A"/><stop offset="1" stop-color="#C8233B"/></linearGradient></defs><polygon points="0,-48 41.6,-24 0,-26" fill="#E0394F"/><polygon points="41.6,-24 22.5,13 0,-26" fill="#B81E36"/><polygon points="41.6,-24 41.6,24 22.5,13" fill="#9E1830"/><polygon points="41.6,24 0,48 22.5,13" fill="#8A1229"/><polygon points="0,48 -22.5,13 22.5,13" fill="#A51A32"/><polygon points="0,48 -41.6,24 -22.5,13" fill="#8A1229"/><polygon points="-41.6,24 -41.6,-24 -22.5,13" fill="#9E1830"/><polygon points="-41.6,-24 0,-26 -22.5,13" fill="#C42A42"/><polygon points="-41.6,-24 0,-48 0,-26" fill="#D8344B"/><polygon points="0,-26 22.5,13 -22.5,13" fill="url(#spg)"/><g fill="none" stroke="#F3C64F" stroke-width="2.2" stroke-linejoin="round"><polygon points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"/><polygon points="0,-26 22.5,13 -22.5,13"/><polyline points="0,-48 41.6,-24 0,-26"/><polyline points="41.6,-24 22.5,13 0,-26"/><polyline points="41.6,-24 41.6,24 22.5,13"/><polyline points="41.6,24 0,48 22.5,13"/><polyline points="0,48 -22.5,13 22.5,13"/><polyline points="0,48 -41.6,24 -22.5,13"/><polyline points="-41.6,24 -41.6,-24 -22.5,13"/><polyline points="-41.6,-24 0,-26 -22.5,13"/><polyline points="-41.6,-24 0,-48 0,-26"/></g><text id="spNum" x="0" y="10" text-anchor="middle" font-family="Titolo" font-size="25" fill="#FFE08A" stroke="#7A0F20" stroke-width="1" paint-order="stroke">7</text></svg></div></div>
+  <div class="sp-tit"><span style="animation-delay:2.00s">D</span><span style="animation-delay:2.04s">r</span><span style="animation-delay:2.09s">a</span><span style="animation-delay:2.13s">g</span><span style="animation-delay:2.18s">h</span><span style="animation-delay:2.23s">e</span><span style="animation-delay:2.27s">t</span><span style="animation-delay:2.31s">t</span><span style="animation-delay:2.36s">i</span><span style="animation-delay:2.40s">&nbsp;</span><span class=a style="animation-delay:2.45s">&</span><span style="animation-delay:2.50s">&nbsp;</span><span style="animation-delay:2.54s">D</span><span style="animation-delay:2.58s">a</span><span style="animation-delay:2.63s">d</span><span style="animation-delay:2.67s">i</span><span style="animation-delay:2.72s">n</span><span style="animation-delay:2.77s">i</span></div>
+  <div class="sp-sub">Tira il dado… che l'avventura cominci!</div>
+</div>
+<div id="app"></div>
+<script>
+'use strict';
+const VERSION = APPV;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const P = NATIVE ? Capacitor.Plugins : {};
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const uid = () => Date.now().toString(36) + rnd(1e6).toString(36);
+
+/* ===================== DATI DI GIOCO ===================== */
+const CLASSI = [
+  {id:'cavaliere', nome:'Cavaliere Pasticcione', car:'Forza', vera:'Guerriero', potere:'Scudo-Padella: para un colpo diretto a un amico'},
+  {id:'barbaro', nome:'Barbaro Coccolone', car:'Forza', vera:'Barbaro', potere:'Abbraccio Stritolante: +2 in Forza, ma deve urlare una parola buffa'},
+  {id:'furfante', nome:'Furfante Gentile', car:'Furbizia', vera:'Ladro', potere:'Mani Lestissime: prende qualsiasi oggetto (e poi lo restituisce)'},
+  {id:'esploratore', nome:'Esploratore Fifone', car:'Furbizia', vera:'Ranger', potere:'Fiuto della Fuga: trova sempre un\'uscita o una trappola nascosta'},
+  {id:'inventrice', nome:'Inventrice Strampalata', car:'Furbizia', vera:'Artefice', potere:'Aggeggio! Costruisce un gadget con tre oggetti presi dal tavolo vero'},
+  {id:'maga', nome:'Maga dei Calzini', car:'Fantasia', vera:'Mago', potere:'Incantesimo Inventato: dice una formula e tira d6 sulla Tabella del Caos'},
+  {id:'bardo', nome:'Bardo Stonato', car:'Fantasia', vera:'Bardo', potere:'Canzone Contagiosa: tutti i nemici ballano per un turno'},
+  {id:'druida', nome:'Druida Ortolano', car:'Fantasia', vera:'Druido', potere:'Amico Verde: parla con piante e animali, che lo aiutano'},
+];
+const CREATURE = ['Umano','Elfo','Nano','Mezzo-drago','Gatto parlante','Robot di legno','Folletto','Orsetto guerriero'];
+const COMPAGNI = ['Un riccio coraggioso','Una gallina parlante','Un cappello magico','Una lucciola','Un sasso fortunato','Un drago di peluche','Un topolino ladro','Una scopa volante'];
+const PAURE = ['le galline','il solletico','la verdura','i ragni ballerini','il buio','le pozzanghere','i fantasmi timidi','le api'];
+const SOGNI = ['trovare un tesoro','diventare famoso','avere un drago amico','imparare una magia','mangiare la torta più grande del mondo','salvare un regno','volare','vincere una gara'];
+const URLI = ['Per tutti i calzini!','Banzai bistecca!','All\'arrembaggio!','Sono pronto, mamma!','Chi va là? Io!','Polpette in vista!'];
+const CAOS = ['piovono caramelle per un turno','il bersaglio diventa piccolissimo','tutti parlano in rima','spunta un\'anatra con un cappello','l\'incantesimo riesce benissimo: doppio effetto','il mago diventa blu (ma funziona lo stesso)'];
+const SFIDE_PAZZE = ['Gara di smorfie','Rima improvvisata','Mimo misterioso','Ballo della vittoria','Barzelletta al mostro','Gara di sguardi'];
+const DURATE = {
+  L:{nome:'Lampo', min:'20-30 min', desc:'Gancio, una sfida o un enigma, finale con festa'},
+  C:{nome:'Classica', min:'45-60 min', desc:'Gancio, esplorazione, enigma, sfida, finale'},
+  G:{nome:'Grande avventura', min:'90-120 min', desc:'Sette scene con colpo di scena e boss'},
+};
+const LIVELLI = [0,2,4,7,10,14,18,23,28,34];
+const TITOLI = {1:'Apprendista',3:'Avventuriero',5:'Eroe',7:'Campione',10:'Leggenda del Regno'};
+const livelloDa = m => { let l = 1; LIVELLI.forEach((s, i) => { if(m >= s) l = i + 1 }); return l };
+const titoloDa = l => { let t = 'Apprendista'; Object.keys(TITOLI).forEach(k => { if(l >= +k) t = TITOLI[k] }); return t };
+
+/* Avventure. Ogni scena ha "in": in quali durate compare (L, C, G).
+   Avversari: grinta di base (scagnozzo 2, normale 4, boss 8); l'app aggiunge +1 al boss per ogni giocatore oltre il quarto. */
+const AVVENTURE = [
+{
+  id:'torta', titolo:'La Torta Rubata del Re Ranocchio', luogo:'Castello', eta:'8+', icona:'🎂',
+  trama:'Il Barone Brontolone ha rubato la torta di compleanno del Re Ranocchio perché odia le feste. Gli eroi devono riportarla prima del tramonto.',
+  cattivo:'Barone Brontolone',
+  scene:[
+    {tipo:'gancio', in:'LCG', titolo:'Il compleanno senza torta',
+      leggi:'Nella sala del trono tutti piangono. Il Re Ranocchio, con la corona storta, gracida: «La mia torta! Qualcuno l\'ha rubata! Chi la riporta avrà... una fetta gigante!»',
+      succede:'Gli eroi trovano briciole di torta e impronte di stivali con il tacco altissimo che escono dalla finestra.',
+      prove:[{cosa:'Seguire le impronte', car:'Furbizia', diff:8},{cosa:'Consolare il Re che piange', car:'Fantasia', diff:12}],
+      pianoB:'Se non trovano le impronte, un topolino di corte squittisce: «È stato il Barone! Abita nella torre storta!»'},
+    {tipo:'esplorazione', in:'CG', titolo:'Il giardino delle siepi parlanti',
+      leggi:'Le siepi del giardino reale hanno facce e si annoiano tantissimo. «Vi facciamo passare... se ci fate ridere!»',
+      succede:'Il labirinto cambia forma a ogni battuta brutta. Una battuta bella apre la strada.',
+      prove:[{cosa:'Trovare la strada nel labirinto', car:'Furbizia', diff:12},{cosa:'Far ridere le siepi', car:'Fantasia', diff:8}],
+      pianoB:'Se si perdono, una siepe stufa li spinge fuori brontolando: «Andate, andate, che fate pena!»'},
+    {tipo:'enigma', in:'LCG', titolo:'La porta col naso',
+      leggi:'Davanti alla torre c\'è una porta con un grosso naso al posto della serratura. Starnutisce e dice: «Rispondete e vi apro!»',
+      enigma:{domanda:'Più ne togli, più divento grande. Cosa sono?', risposta:'Il buco', indizi:['Lo trovi nei calzini vecchi','Se scavi in giardino, lo fai tu','Ci cadono dentro le palline da golf']},
+      pianoB:'Se non indovinano, la porta starnutisce così forte che si apre da sola, ma tutti restano coperti di moccio verde (che schifo, ma si passa).'},
+    {tipo:'sfida', in:'CG', titolo:'Le guardie del Barone',
+      leggi:'Due scagnozzi con l\'elmo a forma di pentola sbarrano le scale. «Nessuno passa! Ordini del Barone! ...A meno che non abbiate dei biscotti.»',
+      avversari:[{nome:'Scagnozzo Pentolone', grinta:2, diff:8, buffo:'Si arrende se gli offrono da mangiare'},{nome:'Scagnozzo Pentolino', grinta:2, diff:8, buffo:'Scappa se vede una gallina'}],
+      pianoB:'Se lo scontro va per le lunghe, gli scagnozzi si distraggono litigando su chi ha l\'elmo più bello.'},
+    {tipo:'sfidaPazza', in:'G', titolo:'La gara di ballo del gufo DJ',
+      leggi:'A metà torre, un gufo con gli occhiali da sole mette musica: «Qui si passa solo ballando! Battete il mio record!»',
+      succede:'Ogni eroe fa davvero un ballo di 10 secondi al tavolo, poi tira d20 + Fantasia contro 12. Se il tavolo applaude, +5.',
+      pianoB:'Se nessuno vuole ballare, il gufo si addormenta a metà canzone e si passa in punta di piedi.'},
+    {tipo:'colpoDiScena', in:'G', titolo:'La torta non è sola!',
+      leggi:'Nella stanza della torta c\'è un pulcino gigante seduto sopra. Non è cattivo: crede che la torta sia la sua mamma.',
+      succede:'Gli eroi devono convincere il pulcino a scendere senza farlo piangere. Trovargli una "vera mamma" (un cuscino giallo?) funziona benissimo.',
+      prove:[{cosa:'Convincere il pulcino', car:'Fantasia', diff:12},{cosa:'Spostare la torta senza romperla', car:'Forza', diff:12}],
+      pianoB:'Il pulcino starnutisce, salta giù da solo e si affeziona al personaggio più buffo, che ora ha un compagno nuovo.'},
+    {tipo:'boss', in:'LCG', titolo:'Il Barone Brontolone',
+      leggi:'Il Barone, coi baffi enormi e il cappello altissimo, abbraccia la torta: «Le feste sono rumorose! I palloncini fanno POP! Non vi darò mai questa torta!»',
+      avversari:[{nome:'Barone Brontolone', grinta:8, diff:12, buffo:'Perde 2 Grinta se qualcuno gli canta "Tanti auguri"', boss:true}],
+      succede:'Se vincono con le sfide pazze, il Barone confessa che nessuno lo invita mai alle feste.',
+      pianoB:'Se il gruppo è in difficoltà, la torta scivola via dal Barone e rotola giù per le scale: inseguimento comico e vittoria.'},
+    {tipo:'festa', in:'LCG', titolo:'La festa al castello',
+      leggi:'La torta torna al Re, che gracida di gioia. Se il Barone è diventato amico, viene invitato anche lui e balla malissimo.',
+      succede:'Ogni eroe racconta la cosa più bella che ha fatto. Si colorano le stelline e si assegnano le medaglie.',
+      tesoro:'Corona del Re Ranocchio (leggendaria) solo se è la fine di un arco, altrimenti un oggetto non comune a scelta'},
+  ]
+},
+{
+  id:'ponte', titolo:'Il Ponte del Troll Assonnato', luogo:'Foresta', eta:'8+', icona:'🌉',
+  trama:'Il villaggio è rimasto senza miele: l\'unico ponte verso il bosco delle api è bloccato da un troll gigante che dorme e russa fortissimo.',
+  cattivo:'Il Troll Ronfone (non è cattivo, ha solo sonno)',
+  scene:[
+    {tipo:'gancio', in:'LCG', titolo:'Il villaggio senza miele',
+      leggi:'La nonna fornaia è disperata: «Senza miele niente frittelle! E domani è la festa delle frittelle!» Dal bosco arriva un russare che fa tremare le finestre.',
+      succede:'Gli eroi partono verso il ponte con un vasetto vuoto e una mappa disegnata male.',
+      prove:[{cosa:'Capire la mappa disegnata male', car:'Furbizia', diff:8}],
+      pianoB:'Seguendo il russare non si può sbagliare strada.'},
+    {tipo:'esplorazione', in:'CG', titolo:'Il bosco dei funghi chiacchieroni',
+      leggi:'Nel bosco i funghi hanno la barba e parlano tutti insieme. Uno di loro sa una scorciatoia, ma vuole un complimento sul cappello.',
+      prove:[{cosa:'Fare il complimento più bello', car:'Fantasia', diff:8},{cosa:'Saltare il ruscello', car:'Forza', diff:8}],
+      pianoB:'Un fungo distratto indica la strada giusta mentre parla d\'altro.'},
+    {tipo:'sfida', in:'CG', titolo:'Lo slime calzino',
+      leggi:'Dal cespuglio esce uno slime gelatinoso con un calzino in testa. È geloso dei suoi calzini e pensa che gli eroi vogliano rubarglieli.',
+      avversari:[{nome:'Slime Calzino', grinta:4, diff:8, buffo:'Si calma se riceve un calzino nuovo'}],
+      pianoB:'Lo slime scivola su sé stesso e rotola via in discesa.'},
+    {tipo:'enigma', in:'LCG', titolo:'Il cartello del ponte',
+      leggi:'Sul ponte c\'è un cartello: «Per svegliare il troll senza farlo arrabbiare, dite la parola giusta». Sotto c\'è un indovinello.',
+      enigma:{domanda:'Ho città senza case, fiumi senza acqua e montagne senza sassi. Cosa sono?', risposta:'La mappa', indizi:['L\'avete in tasca','La usano gli esploratori','È fatta di carta']},
+      pianoB:'Se non indovinano, il troll si sveglia da solo ma di cattivo umore: la scena dopo è più difficile (+2 Grinta).'},
+    {tipo:'colpoDiScena', in:'G', titolo:'Il troll ha un incubo',
+      leggi:'Il troll parla nel sonno: «No... no... le api... mi pungono il naso...». Ha paura delle api, ed è per questo che non lascia passare nessuno verso il bosco!',
+      succede:'Gli eroi possono entrare nel sogno del troll (tutti chiudono gli occhi al tavolo!) e sconfiggere l\'ape gigante del sogno.',
+      avversari:[{nome:'Ape dell\'incubo', grinta:4, diff:12, buffo:'Si sgonfia se qualcuno ronza più forte di lei'}],
+      pianoB:'Il troll si sveglia da solo e racconta il sogno piangendo: basta abbracciarlo.'},
+    {tipo:'boss', in:'LCG', titolo:'Il Troll Ronfone',
+      leggi:'Il troll apre un occhio enorme: «Chi osa svegliarmi?! Ho sonnooo!» Si alza: è alto come tre case e indossa un pigiama a pois.',
+      avversari:[{nome:'Troll Ronfone', grinta:8, diff:12, buffo:'Perde 2 Grinta per ogni ninna nanna cantata', boss:true}],
+      succede:'Se lo convincono, il troll li accompagna dalle api e chiede scusa: le api gli regalano un vasetto di miele.',
+      pianoB:'Se lo scontro va male, il troll sbadiglia così forte che cade addormentato di nuovo: si passa in punta di piedi.'},
+    {tipo:'festa', in:'LCG', titolo:'La festa delle frittelle',
+      leggi:'Il villaggio festeggia con frittelle al miele. Il troll, se è amico, porta un tavolo enorme e si mangia cento frittelle.',
+      succede:'Medaglie, stelline e racconti della cosa più buffa successa.',
+      tesoro:'Un barattolo di Miele Magico (magico): una volta per scena fa tornare 2 cuori'},
+  ]
+},
+{
+  id:'grotta', titolo:'La Grotta degli Echi Stonati', luogo:'Grotta', eta:'8+', icona:'🎵',
+  trama:'Il coro del villaggio deve cantare al matrimonio della principessa, ma tutte le voci sono state rubate e portate in una grotta dove gli echi cantano stonati.',
+  cattivo:'La Regina degli Echi',
+  scene:[
+    {tipo:'gancio', in:'LCG', titolo:'Il coro muto',
+      leggi:'Il direttore del coro apre la bocca... e non esce niente! Scrive su un foglietto: «Le nostre voci! Le ha prese un\'eco dispettosa! Grotta del Monte Pernacchia!»',
+      prove:[{cosa:'Capire i gesti del coro muto', car:'Fantasia', diff:8}],
+      pianoB:'Un bambino del villaggio, che non canta mai, ha ancora la voce e fa da guida.'},
+    {tipo:'esplorazione', in:'CG', titolo:'L\'ingresso che ripete',
+      leggi:'All\'ingresso della grotta ogni parola torna indietro due volte più forte e un po\' storpiata. «Ciao» diventa «Miao miao!»',
+      succede:'Per non svegliare i pipistrelli bisogna parlare a gesti o sussurrando.',
+      prove:[{cosa:'Passare in silenzio', car:'Furbizia', diff:12},{cosa:'Accendere una luce', car:'Fantasia', diff:8}],
+      pianoB:'I pipistrelli si svegliano ma sono simpatici: chiedono solo una canzone e vanno a dormire.'},
+    {tipo:'enigma', in:'LCG', titolo:'Le campane di cristallo',
+      leggi:'Una porta di cristallo ha cinque campanelle: rossa, gialla, rossa, gialla, rossa. Una sesta campanella manca e ce ne sono tre da scegliere.',
+      enigma:{domanda:'Rossa, gialla, rossa, gialla, rossa... di che colore è la campanella che manca?', risposta:'Gialla', indizi:['Guardate il ritmo dei colori','Si alternano, come i passi','Dopo il rosso viene sempre...']},
+      pianoB:'Se sbagliano, le campanelle suonano una musica bruttissima e la porta si apre lo stesso per farle smettere.'},
+    {tipo:'sfidaPazza', in:'G', titolo:'La gara di rime col pipistrello poeta',
+      leggi:'Un pipistrello col cappello da poeta sfida gli eroi: «Fate una rima con la parola GROTTA, o non si passa!»',
+      succede:'Ogni eroe inventa una rima, poi tira d20 + Fantasia contro 12. Se il tavolo ride, +5.',
+      pianoB:'Il pipistrello ride così tanto delle rime brutte che si appende a testa in giù e si addormenta.'},
+    {tipo:'sfida', in:'CG', titolo:'Gli echi cattivi',
+      leggi:'Dalle pareti escono forme di nebbia che ripetono tutto quello che dicono gli eroi, ma al contrario.',
+      avversari:[{nome:'Eco Pasticcione', grinta:2, diff:12, buffo:'Si confonde se tutti parlano insieme'},{nome:'Eco Rimbombo', grinta:4, diff:12, buffo:'Scompare se qualcuno resta zitto per 10 secondi veri'}],
+      pianoB:'Gli echi si ripetono a vicenda finché non si stancano e spariscono.'},
+    {tipo:'boss', in:'LCG', titolo:'La Regina degli Echi',
+      leggi:'In una sala piena di bottigliette con dentro le voci rubate, una regina di nebbia canta stonatissima: «Finalmente ho un coro tutto mio!»',
+      avversari:[{nome:'Regina degli Echi', grinta:8, diff:12, buffo:'Perde 2 Grinta se qualcuno canta meglio di lei (cioè sempre)', boss:true}],
+      succede:'La regina era sola e voleva solo qualcuno con cui cantare. Se diventa amica, entra nel coro del villaggio.',
+      pianoB:'Una bottiglietta si rompe e la voce del direttore del coro esce urlando: la regina si spaventa e scappa.'},
+    {tipo:'festa', in:'LCG', titolo:'Il matrimonio cantato',
+      leggi:'Il coro canta al matrimonio della principessa. Gli eroi sono ospiti d\'onore e devono cantare anche loro (anche stonati!).',
+      succede:'Medaglie, stelline e la canzone finale tutti insieme.',
+      tesoro:'Flauto dell\'Eco (raro): +2 alle prove di Fantasia per parlare o cantare'},
+  ]
+},
+{
+  id:"drago", titolo:"Il Drago che non sapeva sputare fuoco", luogo:"Montagna", eta:"8+", icona:"🐉",
+  trama:"Fiammetta, una draghetta giovane, sputa bolle di sapone invece del fuoco e tutti la prendono in giro. Gli eroi la aiutano a trovare il Fuoco Perduto in cima al Monte Starnuto.",
+  cattivo:"Il Grande Sbuffone, il drago più vanitoso della montagna",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Bolle al posto delle fiamme",
+      leggi:"Una draghetta rosa piange seduta su un sasso. Ogni volta che singhiozza le escono bolle di sapone. «Domani c'è l'esame di fuoco e io so fare solo bolle!»",
+      succede:"Fiammetta racconta che in cima al Monte Starnuto c'è una fiamma magica che non si spegne mai: il Fuoco Perduto.",
+      prove:[{cosa:"Consolare Fiammetta", car:"Fantasia", diff:8},{cosa:"Scoppiare tutte le bolle prima che arrivino al naso del Re", car:"Furbizia", diff:12}],
+      pianoB:"Una bolla gigante si alza in volo e indica da sola la strada per la montagna."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il sentiero delle capre filosofe",
+      leggi:"Sul sentiero ci sono capre con gli occhiali che fanno domande difficilissime: «Se un sasso cade e nessuno lo sente, fa rumore?»",
+      succede:"Le capre lasciano passare chi dà la risposta più buffa, non quella giusta.",
+      prove:[{cosa:"Dare una risposta da vero filosofo buffo", car:"Fantasia", diff:8},{cosa:"Arrampicarsi sulle rocce scivolose", car:"Forza", diff:12}],
+      pianoB:"Le capre si mettono a litigare tra loro su chi è più saggia e gli eroi passano senza che se ne accorgano."},
+    {tipo:"enigma", in:"LCG", titolo:"La porta di ghiaccio",
+      leggi:"Una porta di ghiaccio blocca la grotta in cima. Ci sono incise delle parole: «Rispondi e mi sciolgo».",
+      enigma:{domanda:"Cammino senza piedi, piango senza occhi e volo senza ali. Cosa sono?", risposta:"La nuvola", indizi:["Mi trovi in cielo","Quando piango, voi aprite l'ombrello","A volte sembro un coniglio o un drago"]},
+      pianoB:"Fiammetta prova a soffiare: esce una bolla calda che scioglie un pezzetto di porta, quanto basta per passare strisciando."},
+    {tipo:"sfida", in:"CG", titolo:"I pipistrelli fan club",
+      leggi:"Nella grotta vivono pipistrelli con le magliette \"Io amo lo Sbuffone\". Svolazzano urlando: «Nessuno disturba il nostro idolo!»",
+      avversari:[{nome:"Pipistrello Urlone", grinta:2, diff:8, buffo:"Si distrae se qualcuno gli chiede un autografo"},{nome:"Pipistrella Capoclub", grinta:4, diff:12, buffo:"Perde 2 Grinta se le dicono che lo Sbuffone non sa ballare"}],
+      pianoB:"Qualcuno accende una luce e i pipistrelli scappano strillando che si rovinano la pettinatura."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il fuoco è... un cucciolo!",
+      leggi:"Il Fuoco Perduto non è una fiamma: è una salamandrina di fuoco tutta sola, che trema di freddo in un nido di sassi.",
+      succede:"La salamandrina si affeziona a chi la scalda di più. Bisogna portarla via senza farsi scottare.",
+      prove:[{cosa:"Scaldarla con una canzone o un abbraccio (senza bruciarsi)", car:"Fantasia", diff:12},{cosa:"Trasportarla nel vasetto senza farla cadere", car:"Furbizia", diff:8}],
+      pianoB:"La salamandrina salta da sola sulla testa dell'eroe più coraggioso e ci si accoccola come un cappellino caldo."},
+    {tipo:"boss", in:"LCG", titolo:"Il Grande Sbuffone",
+      leggi:"Un drago enorme, con la corona e gli occhiali da sole, sbuffa fumo colorato: «Il fuoco più bello della montagna è il MIO! Nessun altro deve brillare!»",
+      avversari:[{nome:"Grande Sbuffone", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli fa un complimento esagerato", boss:true}],
+      succede:"Se vincono con le sfide pazze, lo Sbuffone ammette che anche lui da piccolo sputava bolle.",
+      pianoB:"Lo Sbuffone starnutisce, gli cade la corona e corre a cercarla: è il momento di scappare con il fuoco."},
+    {tipo:"festa", in:"LCG", titolo:"L'esame di fuoco",
+      leggi:"Fiammetta fa l'esame e sputa una fiamma rosa a forma di cuore. Tutti i draghi applaudono, anche lo Sbuffone (che piange un pochino).",
+      succede:"Ogni eroe riceve una scaglia di drago come ricordo. Medaglie e stelline!",
+      tesoro:"Scaglia di Fiammetta (rara): una volta per partita fa una piccola fiamma per accendere, scaldare o spaventare (+2 a una prova)"},
+  ]
+},
+{
+  id:"scuola", titolo:"La Scuola di Magia Pasticciona", luogo:"Torre dei maghi", eta:"8+", icona:"🪄",
+  trama:"Il primo giorno alla scuola di magia un incantesimo va storto: la preside si è trasformata in una teiera e solo il Libro dei Controincantesimi può farla tornare normale.",
+  cattivo:"Il Professor Pasticcio, che non ammette mai di aver sbagliato",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"La preside teiera",
+      leggi:"In aula c'è fumo viola dappertutto. Sulla cattedra una teiera con gli occhiali fischia arrabbiata: «Fiiiii! Chi è stato?!» È la preside Magnolia!",
+      succede:"Il Professor Pasticcio giura di non c'entrare niente, ma ha la bacchetta che fuma. Il Libro dei Controincantesimi è nella biblioteca proibita.",
+      prove:[{cosa:"Capire cosa dice la teiera fischiando", car:"Furbizia", diff:8},{cosa:"Calmare la classe nel panico", car:"Fantasia", diff:12}],
+      pianoB:"La teiera fischia tre volte e versa tè a forma di freccia verso la biblioteca."},
+    {tipo:"esplorazione", in:"CG", titolo:"Le scale capricciose",
+      leggi:"Le scale della torre cambiano direzione quando vogliono. Una scala fa le fusa, un'altra fa il solletico ai piedi, una terza porta al bagno (sempre).",
+      prove:[{cosa:"Indovinare la scala giusta", car:"Furbizia", diff:12},{cosa:"Resistere al solletico", car:"Forza", diff:8}],
+      pianoB:"Una scala gentile si stufa di vederli girare e li porta su di peso."},
+    {tipo:"enigma", in:"LCG", titolo:"Il guardiano della biblioteca",
+      leggi:"Davanti alla biblioteca proibita c'è un'armatura vuota che parla con voce cavernosa: «Solo chi è saggio entra. Rispondete!»",
+      enigma:{domanda:"Ho le foglie ma non sono un albero, ho il dorso ma non sono un animale. Cosa sono?", risposta:"Il libro", indizi:["Mi trovi proprio in questa biblioteca","Le mie foglie si chiamano anche pagine","Mi leggete prima di dormire"]},
+      pianoB:"L'armatura sbadiglia, le cade l'elmo e rotola via: la porta resta incustodita."},
+    {tipo:"sfida", in:"CG", titolo:"I libri mordicchioni",
+      leggi:"Nella biblioteca alcuni libri sono vivi: sbattono le copertine come bocche e inseguono gli eroi per mordicchiare le scarpe.",
+      avversari:[{nome:"Dizionario Dentone", grinta:4, diff:12, buffo:"Si calma se qualcuno gli dice una parola difficilissima"},{nome:"Fumetto Saltellante", grinta:2, diff:8, buffo:"Si ferma se qualcuno ride delle sue barzellette"}],
+      pianoB:"Qualcuno grida «Silenzio, siamo in biblioteca!» e tutti i libri si chiudono di colpo, imbarazzati."},
+    {tipo:"sfidaPazza", in:"G", titolo:"La lezione di volo con la scopa",
+      leggi:"Il libro è in cima a uno scaffale altissimo. L'unico modo è volare con le scope della scuola... che però sono un po' ubriache di polvere magica.",
+      succede:"Ogni eroe mima al tavolo il proprio volo sulla scopa per 10 secondi, poi tira d20 + Furbizia contro 12. Se il tavolo ride, +5.",
+      pianoB:"Una scopa impazzisce, fa un giro della morte e lascia cadere il libro proprio tra le braccia degli eroi."},
+    {tipo:"boss", in:"LCG", titolo:"Il Professor Pasticcio",
+      leggi:"Il professore sbarra la strada con la bacchetta: «Ridatemi quel libro! Se la preside torna normale scoprirà che sono stato io!»",
+      avversari:[{nome:"Professor Pasticcio", grinta:8, diff:12, buffo:"Ogni suo incantesimo va storto: con un 1 al d20 di un eroe si trasforma per un turno in una gallina", boss:true}],
+      succede:"Se vincono parlando, il professore chiede scusa: gli errori si fanno, l'importante è rimediare.",
+      pianoB:"Il professore lancia un incantesimo che rimbalza sullo specchio e lo trasforma in un criceto: si legge il controincantesimo in pace."},
+    {tipo:"festa", in:"LCG", titolo:"Il diploma di apprendisti",
+      leggi:"La preside torna normale (con ancora il beccuccio sul naso per un paio di giorni). Consegna agli eroi il diploma di Apprendisti Maghi Pasticcioni.",
+      succede:"Ognuno inventa il nome del proprio primo incantesimo. Medaglie e stelline!",
+      tesoro:"Bacchetta di Prova (non comune): una volta per partita ritira un d20 di qualsiasi giocatore, ma il risultato è accompagnato da un effetto buffo"},
+  ]
+},
+{
+  id:"budino", titolo:"I Pirati del Lago di Budino", luogo:"Lago", eta:"8+", icona:"🏴‍☠️",
+  trama:"Il Lago di Budino è il più dolce del regno, ma i pirati di Capitan Cucchiaio lo stanno mangiando tutto. Se non vengono fermati, resterà solo una pozza di caramello.",
+  cattivo:"Capitan Cucchiaio",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il lago si sta svuotando",
+      leggi:"I pescatori del villaggio sono in lacrime: il lago di budino alla vaniglia si è abbassato di tre metri. All'orizzonte si vede una nave con le vele a forma di cucchiaio.",
+      succede:"Il sindaco presta agli eroi una barchetta a forma di biscotto: galleggia benissimo, ma non bisogna mangiarla.",
+      prove:[{cosa:"Remare sul budino (è appiccicoso!)", car:"Forza", diff:12},{cosa:"Resistere alla voglia di mangiare la barca", car:"Furbizia", diff:8}],
+      pianoB:"Un'anatra di gelatina si offre di trainare la barca in cambio di una canzone."},
+    {tipo:"esplorazione", in:"CG", titolo:"L'isola dei marshmallow",
+      leggi:"In mezzo al lago c'è un'isola morbida di marshmallow. Ogni passo rimbalza e un pappagallo spione urla tutto quello che fate ai pirati.",
+      prove:[{cosa:"Attraversare l'isola rimbalzando senza finire in acqua", car:"Forza", diff:8},{cosa:"Convincere il pappagallo a fare la spia per voi", car:"Fantasia", diff:12}],
+      pianoB:"Il pappagallo si addormenta su un marshmallow e smette di urlare."},
+    {tipo:"enigma", in:"LCG", titolo:"La mappa del cuoco",
+      leggi:"Sulla spiaggia c'è una bottiglia con un messaggio del cuoco della nave: «Aiutatemi! Per salire a bordo, la parola d'ordine è la risposta a questo indovinello».",
+      enigma:{domanda:"Cosa c'è in mezzo al mare?", risposta:"La lettera R", indizi:["Non è un pesce e non è un'isola","Guardate bene la parola, non l'acqua","Contate le lettere di M-A-R-E"]},
+      pianoB:"Il cuoco cala una scala di liquirizia dalla nave: è stufo di cucinare solo budino."},
+    {tipo:"sfida", in:"CG", titolo:"L'arrembaggio dei mozzi",
+      leggi:"Sul ponte della nave i mozzi brandiscono mestoli giganti: «All'arrembaggio, ciurma! Nessuno tocca il nostro dessert!»",
+      avversari:[{nome:"Mozzo Mestolone", grinta:2, diff:8, buffo:"Scivola sul budino con un 1 o un 2 al d6"},{nome:"Mozza Panna Montata", grinta:2, diff:8, buffo:"Si arrende se le insegnate una canzone pirata nuova"},{nome:"Nostromo Gelatina", grinta:4, diff:12, buffo:"Trema tutto quando qualcuno ride forte"}],
+      pianoB:"La nave sbanda su un'onda di budino e tutti i mozzi scivolano a poppa in un mucchio."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il pirata ha mal di pancia",
+      leggi:"Nella cabina del capitano c'è un barile vuoto con scritto «Medicina per il mal di pancia». Capitan Cucchiaio ha mangiato così tanto budino che sta malissimo!",
+      succede:"Se gli eroi preparano una tisana (prova di Fantasia contro 12) il capitano li ascolterà nello scontro finale: -2 Grinta al boss.",
+      prove:[{cosa:"Preparare la tisana della nonna", car:"Fantasia", diff:12}],
+      pianoB:"Il capitano esce dalla cabina tenendosi la pancia: è già più debole (-2 Grinta)."},
+    {tipo:"boss", in:"LCG", titolo:"Capitan Cucchiaio",
+      leggi:"Il capitano, con un cucchiaio al posto della spada e il tovagliolo legato al collo, ruggisce: «Questo lago è il mio dessert! Arrrr... e non ne lascerò nemmeno una goccia!»",
+      avversari:[{nome:"Capitan Cucchiaio", grinta:8, diff:12, buffo:"Perde 2 Grinta se qualcuno gli ricorda che si deve lavare i denti", boss:true}],
+      succede:"Se lo convincono, il capitano promette di mangiare solo una ciotola al giorno, come tutti.",
+      pianoB:"Il capitano ruttisce così forte che la nave fa un giro su sé stessa e lui cade nel lago: si arrende fradicio di vaniglia."},
+    {tipo:"festa", in:"LCG", titolo:"La sagra del budino",
+      leggi:"Il lago torna pieno grazie alla pioggia di zucchero a velo che arriva ogni primavera. Il villaggio fa una sagra e i pirati servono il dessert a tutti.",
+      succede:"Ogni eroe inventa un gusto di budino nuovo. Medaglie e stelline!",
+      tesoro:"Cucchiaio d'Argento del Capitano (raro): +2 alle prove di Forza quando c'è da tirare, spingere o remare"},
+  ]
+},
+{
+  id:"calzino", titolo:"Il Mistero del Calzino Scomparso", luogo:"Villaggio", eta:"8+", icona:"🧦",
+  trama:"Da una settimana in tutto il villaggio sparisce sempre un calzino solo, mai il paio. Gli eroi diventano detective per scoprire chi c'è dietro.",
+  cattivo:"La Gazza Collezionista",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Un calzino solo",
+      leggi:"Il sindaco si presenta con un piede scalzo e uno con un calzino a righe: «È uno scandalo! Ogni notte spariscono i calzini, ma sempre uno solo! Serve un detective!»",
+      succede:"Gli eroi ricevono lenti d'ingrandimento e cappelli da detective. Sul davanzale del sindaco c'è una piuma nera e bianca.",
+      prove:[{cosa:"Esaminare la scena del furto", car:"Furbizia", diff:8},{cosa:"Interrogare il sindaco che parla solo di calzini", car:"Fantasia", diff:12}],
+      pianoB:"Il cane del sindaco abbaia alla piuma e corre verso il bosco: basta seguirlo."},
+    {tipo:"esplorazione", in:"CG", titolo:"Gli interrogatori",
+      leggi:"Ci sono tre sospettati: la lavandaia che non trova mai i paia, il topo Fiocco che fa nidi di lana, e il vento Birbante che soffia via tutto.",
+      succede:"Il topo ha solo lana, la lavandaia ha solo calzini spaiati, il vento giura di aver visto un uccello con un calzino nel becco.",
+      prove:[{cosa:"Capire chi dice la verità", car:"Furbizia", diff:12},{cosa:"Rincorrere il vento per fargli una domanda", car:"Forza", diff:8}],
+      pianoB:"Il topo Fiocco confessa piangendo di aver preso un solo filo di lana, e poi indica la torre del campanile."},
+    {tipo:"enigma", in:"LCG", titolo:"Il messaggio in codice",
+      leggi:"Sotto la piuma c'è un bigliettino scritto al contrario: «ELINAPMAC». Più sotto, un indovinello firmato \"G\".",
+      enigma:{domanda:"Ho una testa e una coda, ma niente corpo. Brillo e passo di mano in mano. Cosa sono?", risposta:"La moneta", indizi:["Le gazze adorano le cose che brillano","Si usa per comprare","Si lancia per decidere testa o croce"]},
+      pianoB:"Leggendo il bigliettino allo specchio esce CAMPANILE: la strada è chiara."},
+    {tipo:"sfida", in:"CG", titolo:"Le guardie del campanile",
+      leggi:"Sulle scale del campanile due corvi di guardia con le sciarpe di calzini gracchiano: «Lasciapassare, prego!»",
+      avversari:[{nome:"Corvo Burocrate", grinta:4, diff:12, buffo:"Si blocca se gli presentate un modulo inventato al momento"},{nome:"Cornacchia Assonnata", grinta:2, diff:8, buffo:"Si addormenta se qualcuno conta le pecore"}],
+      pianoB:"Le campane suonano mezzogiorno e i corvi volano via spaventati."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il nido di calzini",
+      leggi:"In cima c'è un nido enorme fatto di centinaia di calzini, tutti colorati. Dentro, tre pulcini di gazza tremano di freddo.",
+      succede:"La gazza non rubava per cattiveria: costruiva un nido caldo per i figli. Ora gli eroi devono decidere cosa fare.",
+      prove:[{cosa:"Calmare i pulcini spaventati", car:"Fantasia", diff:8},{cosa:"Inventare un'idea per tenere caldi i pulcini senza calzini rubati", car:"Furbizia", diff:12}],
+      pianoB:"Uno dei pulcini starnutisce e tutti scoppiano a ridere: la tensione si scioglie."},
+    {tipo:"boss", in:"LCG", titolo:"La Gazza Collezionista",
+      leggi:"Una gazza grande con un monocolo e un cappello fatto con un calzino a pois atterra sul nido: «Giù le mani dalla mia collezione! Ogni calzino ha una storia!»",
+      avversari:[{nome:"Gazza Collezionista", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno le mostra un oggetto luccicante", boss:true}],
+      succede:"Se vincono con le parole, la gazza accetta di restituire i calzini in cambio di una coperta di lana fatta dal villaggio.",
+      pianoB:"Il vento Birbante arriva a dare una mano e solleva la gazza in una girandola: atterra stordita e si arrende."},
+    {tipo:"festa", in:"LCG", titolo:"La grande festa dei paia",
+      leggi:"Il villaggio riunisce tutti i calzini con il loro gemello e fa una festa. La gazza riceve la coperta più bella e diventa la custode ufficiale delle cose perdute.",
+      succede:"Ogni eroe racconta qual è stato l'indizio decisivo. Medaglie e stelline!",
+      tesoro:"Lente del Detective (non comune): +2 a una prova di Furbizia per cercare o notare qualcosa, una volta per scena"},
+  ]
+},
+{
+  id:"circo", titolo:"Il Circo dei Mostri Timidi", luogo:"Circo", eta:"8+", icona:"🎪",
+  trama:"Il Circo dei Mostri arriva in città, ma i mostri sono così timidi che si nascondono e lo spettacolo rischia di saltare. Il direttore chiede aiuto agli eroi.",
+  cattivo:"Mister Fischio, il presentatore rivale che vuole far chiudere il circo",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Lo spettacolo senza mostri",
+      leggi:"Il tendone è pieno di gente. Il direttore, un orco con il cilindro, suda freddo: «I miei mostri si sono nascosti! Stasera c'è lo spettacolo più importante dell'anno!»",
+      succede:"Gli eroi devono trovare i mostri e convincerli a esibirsi. Qualcuno ha sparso volantini con scritto: \"I mostri fanno paura, state a casa!\"",
+      prove:[{cosa:"Calmare il direttore che suda a cascate", car:"Fantasia", diff:8},{cosa:"Trovare chi ha sparso i volantini", car:"Furbizia", diff:12}],
+      pianoB:"Una scia di coriandoli porta dritto ai carrozzoni dei mostri."},
+    {tipo:"esplorazione", in:"CG", titolo:"I carrozzoni nascosti",
+      leggi:"Nei carrozzoni ci sono: un mostro peloso che si copre gli occhi, un ragno gigante che lavora a maglia, e una medusa che arrossisce di colore viola.",
+      succede:"Ogni mostro ha paura di una cosa diversa: del buio, delle risate, di sbagliare.",
+      prove:[{cosa:"Convincere un mostro a uscire con un complimento", car:"Fantasia", diff:12},{cosa:"Sollevare il carrozzone incastrato nel fango", car:"Forza", diff:12}],
+      pianoB:"I mostri sentono l'odore dello zucchero filato e escono da soli."},
+    {tipo:"enigma", in:"LCG", titolo:"Il lucchetto del clown",
+      leggi:"Il baule dei costumi è chiuso con un lucchetto a forma di naso rosso. Il clown, che non parla mai, mima un indovinello.",
+      enigma:{domanda:"Ho le chiavi ma non apro nessuna porta. Se mi tocchi, canto. Cosa sono?", risposta:"Il pianoforte", indizi:["Sono uno strumento musicale","Le mie chiavi sono bianche e nere","Si suonano con le dita"]},
+      pianoB:"Il clown starnutisce, il naso rosso vola via e il lucchetto si apre da solo."},
+    {tipo:"sfida", in:"CG", titolo:"I sabotatori di Mister Fischio",
+      leggi:"Tre scimmiette con i fischietti tagliano le corde del trapezio. «Fiiii! Ordini di Mister Fischio! Niente spettacolo stasera!»",
+      avversari:[{nome:"Scimmietta Fischiona", grinta:2, diff:8, buffo:"Si ferma se le offrite una banana"},{nome:"Scimmietta Forbicina", grinta:2, diff:8, buffo:"Si distrae con qualsiasi cosa che brilla"},{nome:"Scimmione Capobanda", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno fa il verso della scimmia meglio di lui"}],
+      pianoB:"Il ragno gigante lancia una rete di lana e le scimmiette restano impigliate ridendo."},
+    {tipo:"sfidaPazza", in:"G", titolo:"Le prove del numero",
+      leggi:"Per dare coraggio ai mostri, gli eroi devono provare prima loro il numero: giocoleria, equilibrio sulla palla, e la faccia più buffa del mondo.",
+      succede:"Ogni eroe sceglie un numero e lo mima davvero al tavolo, poi tira d20 + la caratteristica più adatta contro 12. Se il tavolo applaude, +5.",
+      pianoB:"Gli eroi sbagliano tutto in modo così ridicolo che i mostri ridono e decidono che sbagliare non è poi così terribile."},
+    {tipo:"boss", in:"LCG", titolo:"Mister Fischio",
+      leggi:"Un uomo altissimo con il frac a quadretti e un fischietto d'oro sale sul palco: «Questo circo è vecchio e noioso! Stasera il pubblico verrà al MIO spettacolo!»",
+      avversari:[{nome:"Mister Fischio", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che il pubblico (il tavolo) applaude un eroe", boss:true}],
+      succede:"Se vincono con gentilezza, Mister Fischio ammette che il suo spettacolo non lo andava a vedere nessuno.",
+      pianoB:"Il fischietto d'oro si incastra e fa un suono così stonato che Mister Fischio scappa per la vergogna."},
+    {tipo:"festa", in:"LCG", titolo:"Lo spettacolo più bello",
+      leggi:"Il tendone si illumina: i mostri timidi fanno il numero più bello di sempre e il pubblico impazzisce. Mister Fischio si unisce al circo come aiuto presentatore.",
+      succede:"Ogni eroe fa un inchino al tavolo. Medaglie e stelline!",
+      tesoro:"Naso Rosso del Clown (comune): quando lo indossi tutti i presenti sorridono, +1 alle prove per far ridere"},
+  ]
+},
+{
+  id:"zucche", titolo:"La Fiera delle Zucche Giganti", luogo:"Campagna", eta:"8+", icona:"🎃",
+  trama:"Alla fiera d'autunno la zucca gigante del nonno Ortensio è sparita la notte prima della gara. Al suo posto c'è solo una scia di semi che porta nel campo degli spaventapasseri.",
+  cattivo:"Zuccamara, la zucca stregata che voleva vincere da sola",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"La zucca che non c'è",
+      leggi:"Il nonno Ortensio fissa il posto vuoto dove c'era la sua zucca gigante. «Ottanta chili! L'avevo cresciuta con le canzoni! Domani è la gara!»",
+      succede:"Per terra c'è una scia di semi e un'impronta rotonda, come se la zucca fosse rotolata via da sola.",
+      prove:[{cosa:"Seguire la scia di semi", car:"Furbizia", diff:8},{cosa:"Tirare su di morale il nonno", car:"Fantasia", diff:8}],
+      pianoB:"Una gallina della fiera ha mangiato metà dei semi e ora rutta a forma di freccia."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il campo degli spaventapasseri",
+      leggi:"Nel campo ci sono spaventapasseri che girano la testa da soli. Uno di loro ha paura dei corvi e piange paglia.",
+      prove:[{cosa:"Attraversare il campo senza farsi notare", car:"Furbizia", diff:12},{cosa:"Rassicurare lo spaventapasseri fifone", car:"Fantasia", diff:8}],
+      pianoB:"Lo spaventapasseri fifone indica la strada tremando e poi sviene in un mucchio di paglia."},
+    {tipo:"enigma", in:"LCG", titolo:"Il cancello delle zucche",
+      leggi:"Un cancello di rami ha sopra tre zucche intagliate con bocche che parlano in coro: «Indovinate o restate qui fino a Natale!»",
+      enigma:{domanda:"Più è calda e più è fresca. Cosa è?", risposta:"Il pane", indizi:["La fa il fornaio","Si mangia a colazione o con il sugo","Quando è appena sfornata profuma tantissimo"]},
+      pianoB:"Le zucche litigano tra loro sulla risposta giusta e il cancello si apre per la confusione."},
+    {tipo:"sfida", in:"CG", titolo:"I corvi del raccolto",
+      leggi:"Uno stormo di corvi con le bandane scende in picchiata: «Questi semi sono nostri! Andate via!»",
+      avversari:[{nome:"Corvo Bandana", grinta:2, diff:8, buffo:"Scappa se qualcuno fa lo spaventapasseri immobile per un turno"},{nome:"Corvaccio Capo", grinta:4, diff:12, buffo:"Perde 2 Grinta se gli si offrono dei semi di girasole"}],
+      pianoB:"Lo spaventapasseri fifone trova il coraggio, apre le braccia e fa BUH: i corvi volano via."},
+    {tipo:"colpoDiScena", in:"G", titolo:"La zucca parla!",
+      leggi:"La zucca del nonno è lì, incastrata in un fosso. Ma non è sola: accanto c'è un'altra zucca, nera e lucida, con una bocca piena di denti a punta.",
+      succede:"La zucca del nonno è viva e terrorizzata. Racconta che la zucca nera l'ha rapita per non avere concorrenza alla gara.",
+      prove:[{cosa:"Tirare fuori la zucca dal fosso", car:"Forza", diff:12}],
+      pianoB:"La zucca del nonno rotola fuori da sola con un salto, spinta dalla paura."},
+    {tipo:"boss", in:"LCG", titolo:"Zuccamara",
+      leggi:"La zucca nera ride con una risata da strega e le sue radici si muovono come tentacoli: «La zucca più grande della fiera sarò IO! Ah ah ah!»",
+      avversari:[{nome:"Zuccamara", grinta:8, diff:12, buffo:"Perde 2 Grinta se qualcuno le dice che è bellissima così com'è", boss:true}],
+      succede:"Se vincono con le parole, Zuccamara confessa che nessuno l'aveva mai voluta perché era nera e storta.",
+      pianoB:"Arriva un temporale d'autunno: Zuccamara si riempie d'acqua, diventa pesantissima e non riesce più a muoversi."},
+    {tipo:"festa", in:"LCG", titolo:"La gara delle zucche",
+      leggi:"Il nonno vince la gara con la sua zucca, e la giuria inventa un premio nuovo per Zuccamara: \"La zucca più originale\". Tutti fanno la torta di zucca.",
+      succede:"Ogni eroe intaglia (a voce) la propria zucca. Medaglie e stelline!",
+      tesoro:"Semi Magici di Ortensio (non comuni): piantati, fanno crescere in un attimo una pianta che fa da scala, ponte o scudo (una volta)"},
+  ]
+},
+{
+  id:"neve", titolo:"Il Pupazzo di Neve Gigante", luogo:"Montagna innevata", eta:"8+", icona:"⛄",
+  trama:"Un pupazzo di neve magico è diventato gigante e ha rubato tutte le carote del villaggio per farsi un naso enorme. Senza carote, le renne di Babbo Natale non possono partire.",
+  cattivo:"Ciccio Pallone, il pupazzo di neve gigante",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Le renne senza carote",
+      leggi:"Nella stalla le renne sono stese a terra, deboli e affamate. Un elfo con il campanellino al cappello corre agli eroi: «Le carote! Sono sparite tutte! E stanotte c'è da consegnare i regali!»",
+      succede:"Fuori, nella neve, ci sono impronte rotonde grandi come tavoli che salgono verso la montagna.",
+      prove:[{cosa:"Seguire le impronte nella tormenta", car:"Furbizia", diff:12},{cosa:"Imbacuccarsi bene per il freddo", car:"Forza", diff:8}],
+      pianoB:"Una renna più forte delle altre si offre di portarli fino alla montagna con l'ultima energia."},
+    {tipo:"esplorazione", in:"CG", titolo:"La pista dei pinguini",
+      leggi:"Sulla montagna c'è una pista di ghiaccio dove pinguini in sciarpa fanno gare di scivolata. Per passare bisogna scivolare con loro.",
+      prove:[{cosa:"Scivolare sulla pancia senza cadere", car:"Forza", diff:8},{cosa:"Vincere la gara di scivolata", car:"Furbizia", diff:12}],
+      pianoB:"I pinguini spingono gli eroi a valanga fino alla fine della pista, ridendo come matti."},
+    {tipo:"enigma", in:"LCG", titolo:"La grotta di ghiaccio",
+      leggi:"All'ingresso della grotta di ghiaccio c'è una stalattite che parla con voce gelida: «Rispondete... o resterete ghiaccioli per sempre!»",
+      enigma:{domanda:"Cado dal cielo ma non mi faccio male, sono bianca ma non sono il latte, se mi tocchi divento acqua. Cosa sono?", risposta:"La neve", indizi:["Ci fate i pupazzi","Arriva d'inverno","È fredda e soffice"]},
+      pianoB:"Qualcuno starnutisce e la stalattite si spezza per lo spavento: la grotta è libera."},
+    {tipo:"sfida", in:"CG", titolo:"La battaglia a palle di neve",
+      leggi:"Davanti alla tana del gigante, tre pupazzi di neve più piccoli si mettono in posizione: «Alla battaglia di palle di neve! Chi perde non passa!»",
+      avversari:[{nome:"Pupazzetto Bottone", grinta:2, diff:8, buffo:"Si scioglie un po' se qualcuno lo abbraccia (perde 1 Grinta in più)"},{nome:"Pupazzetto Sciarpa", grinta:2, diff:8, buffo:"Si arrende se gli regalate un cappello"},{nome:"Pupazzone Cilindro", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno nomina il sole"}],
+      pianoB:"Arriva un raggio di sole e i pupazzetti si mettono all'ombra, troppo preoccupati di sciogliersi per combattere."},
+    {tipo:"sfidaPazza", in:"G", titolo:"La gara di freddo",
+      leggi:"Uno yeti con gli occhiali propone una gara: «Chi resiste di più al freddo passa! E non si vale tremare!»",
+      succede:"Ogni eroe deve stare immobile al tavolo senza ridere mentre gli altri fanno facce buffe, poi tira d20 + Forza contro 12. Se resiste davvero senza ridere, +5.",
+      pianoB:"Lo yeti ride per primo delle sue stesse facce e perde la gara da solo."},
+    {tipo:"boss", in:"LCG", titolo:"Ciccio Pallone",
+      leggi:"Un pupazzo di neve alto come una casa, con un naso fatto di cento carote legate insieme, si gira lentamente: «Che naso magnifico, vero? È il più grande del mondo! Non lo darò a nessuno!»",
+      avversari:[{nome:"Ciccio Pallone", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli fa il solletico al naso", boss:true}],
+      succede:"Se vincono parlando, Ciccio ammette che voleva solo che qualcuno lo notasse. Accetta un naso di legno colorato.",
+      pianoB:"Ciccio starnutisce così forte che tutte le carote volano via e cadono nella neve: basta raccoglierle."},
+    {tipo:"festa", in:"LCG", titolo:"La notte delle renne",
+      leggi:"Le renne mangiano le carote e volano via con la slitta piena di regali. Ciccio Pallone, con il suo naso nuovo, è il pupazzo più fotografato della montagna.",
+      succede:"Ogni eroe racconta quale regalo vorrebbe trovare sotto l'albero. Medaglie e stelline!",
+      tesoro:"Campanellino dell'Elfo (raro): suonandolo una volta per partita si chiama un aiuto inaspettato (il master decide chi arriva)"},
+  ]
+},
+{
+  id:"biblioteca", titolo:"La Biblioteca delle Storie Fuggite", luogo:"Biblioteca", eta:"8+", icona:"📚",
+  trama:"Nella grande biblioteca i personaggi delle fiabe sono scappati dai libri e girano per la città combinando guai. Il Lupo fa la spesa, Cenerentola ha perso tutte e due le scarpe e i tre porcellini aprono un cantiere in piazza.",
+  cattivo:"Il Signor Cancellino, che vuole cancellare tutte le storie",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"I libri vuoti",
+      leggi:"La bibliotecaria, una signora con gli occhiali spessi come fondi di bottiglia, apre un libro: le pagine sono bianche! «I personaggi sono scappati! Se non tornano prima di mezzanotte, le storie spariranno per sempre!»",
+      succede:"Ogni eroe riceve un segnalibro magico: toccando un personaggio con il segnalibro, il personaggio torna nel suo libro.",
+      prove:[{cosa:"Capire quali storie mancano", car:"Furbizia", diff:8},{cosa:"Correre fuori prima che la porta si chiuda", car:"Forza", diff:8}],
+      pianoB:"Dalla finestra si vede il Lupo Cattivo che spinge un carrello della spesa: il primo è facile da trovare."},
+    {tipo:"esplorazione", in:"CG", titolo:"La città delle fiabe",
+      leggi:"In piazza i tre porcellini costruiscono una casa di mattoni in mezzo alla strada, il Gatto con gli Stivali fa la pubblicità di scarpe, e Pollicino lascia briciole ovunque.",
+      succede:"Ogni personaggio torna nel libro solo se gli eroi lo aiutano a finire quello che stava facendo.",
+      prove:[{cosa:"Aiutare i porcellini a finire la casa", car:"Forza", diff:12},{cosa:"Convincere il Gatto con gli Stivali", car:"Fantasia", diff:12}],
+      pianoB:"Pollicino raccoglie da solo le briciole e porta gli altri personaggi dritti dagli eroi."},
+    {tipo:"enigma", in:"LCG", titolo:"La Sfinge della sezione gialli",
+      leggi:"Nella sezione dei libri gialli c'è una sfinge con la pipa e il cappello da investigatore. «Elementare! Rispondete al mio indovinello e vi dirò dove si nasconde il colpevole.»",
+      enigma:{domanda:"Mi segui di giorno, sparisco di notte. Più c'è luce e più divento scura. Cosa sono?", risposta:"L'ombra", indizi:["Ce l'avete anche voi, guardate per terra","Quando c'è il sole è più nera","Fa le stesse cose che fate voi"]},
+      pianoB:"La sfinge si addormenta leggendo e dal libro le scivola fuori un biglietto con la risposta: CANTINA."},
+    {tipo:"sfida", in:"CG", titolo:"Le gomme da cancellare",
+      leggi:"In cantina gomme da cancellare con le gambette saltellano verso i libri per cancellare le ultime righe rimaste.",
+      avversari:[{nome:"Gomma Saltellina", grinta:2, diff:8, buffo:"Si consuma da sola se salta troppo (perde 1 Grinta per turno)"},{nome:"Gomma Pane", grinta:4, diff:12, buffo:"Si appiccica a chi la colpisce, ma si arrende se qualcuno le dà un nome carino"}],
+      pianoB:"Il Lupo Cattivo soffia forte forte e le gomme volano via come foglie."},
+    {tipo:"colpoDiScena", in:"G", titolo:"La storia che nessuno legge",
+      leggi:"In fondo alla cantina c'è un libro polveroso con un personaggio dentro che piange: è la storia di un drago gentile che nessuno ha mai letto.",
+      succede:"Il Signor Cancellino viene da quel libro: è il cattivo della storia dimenticata, arrabbiato perché nessuno lo legge.",
+      prove:[{cosa:"Leggere ad alta voce la prima pagina del libro dimenticato (il master improvvisa)", car:"Fantasia", diff:12}],
+      pianoB:"Il drago gentile esce dal libro e chiede agli eroi di aiutare anche lui."},
+    {tipo:"boss", in:"LCG", titolo:"Il Signor Cancellino",
+      leggi:"Un omino fatto tutto di gomma, con una matita gigante al posto della spada, appare tra gli scaffali: «Se nessuno legge la mia storia, allora cancellerò TUTTE le storie!»",
+      avversari:[{nome:"Signor Cancellino", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno racconta una frase della sua storia", boss:true}],
+      succede:"Se vincono con le parole, la bibliotecaria promette di mettere la sua storia in vetrina, dove tutti la vedranno.",
+      pianoB:"Cancellino prova a cancellare gli eroi ma si consuma tutto da solo e diventa piccolo come una gomma normale."},
+    {tipo:"festa", in:"LCG", titolo:"Il giorno della lettura",
+      leggi:"Tutti i personaggi tornano nei libri, e la bibliotecaria organizza la Festa della Lettura. La storia del drago gentile è la più prestata del mese.",
+      succede:"Ogni eroe dice qual è la sua fiaba preferita. Medaglie e stelline!",
+      tesoro:"Segnalibro Magico (raro): una volta per partita si può \"tornare indietro di una pagina\" e rifare una prova fallita"},
+  ]
+},
+{
+  id:"gatto", titolo:"Il Gatto del Mago e la Bacchetta Rubata", luogo:"Casa del mago", eta:"8+", icona:"🐈‍⬛",
+  trama:"Il gatto del mago Bartolo ha rubato la bacchetta magica e sta trasformando tutto il paese: le mucche volano, le case sono di formaggio e piove marmellata.",
+  cattivo:"Sir Baffo, il gatto del mago",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Piove marmellata",
+      leggi:"Dal cielo cade marmellata di fragole e una mucca passa volando muggendo. Il mago Bartolo, in pigiama e con un occhio nero, corre verso gli eroi: «Il mio gatto! Ha preso la bacchetta! E sa leggere il libro degli incantesimi!»",
+      succede:"Sir Baffo è stato visto entrare nella casa del mago, che ora è diventata una casa di formaggio.",
+      prove:[{cosa:"Ripararsi dalla marmellata", car:"Furbizia", diff:8},{cosa:"Riportare a terra la mucca volante", car:"Forza", diff:12}],
+      pianoB:"La mucca volante, grata, li porta in volo fino alla casa di formaggio."},
+    {tipo:"esplorazione", in:"CG", titolo:"La casa di formaggio",
+      leggi:"La casa del mago è tutta di formaggio coi buchi. Dentro ci sono topi felicissimi che fanno festa e non vogliono che la casa torni normale.",
+      prove:[{cosa:"Convincere i topi a collaborare", car:"Fantasia", diff:12},{cosa:"Passare dai buchi senza restare incastrati", car:"Furbizia", diff:8}],
+      pianoB:"Il re dei topi fa un patto: li aiuta se poi potrà tenere un pezzo di formaggio grande come una ruota."},
+    {tipo:"enigma", in:"LCG", titolo:"La porta dello studio",
+      leggi:"La porta dello studio del mago ha una gattaiola con una scritta: «Solo chi conosce i segreti dei gatti può entrare».",
+      enigma:{domanda:"Più ne ho e meno vedi. Arrivo ogni sera e scappo al mattino. Cosa sono?", risposta:"Il buio", indizi:["I gatti ci vedono benissimo, voi no","C'è quando spegnete la luce","Il contrario della luce"]},
+      pianoB:"Bartolo ricorda che la parola d'ordine è il nome della sua mamma: \"Crocchetta\". La porta si apre."},
+    {tipo:"sfida", in:"CG", titolo:"I gomitoli guerrieri",
+      leggi:"Sir Baffo ha animato i suoi giocattoli: gomitoli di lana rotolano verso gli eroi per legarli come salami.",
+      avversari:[{nome:"Gomitolo Rosso", grinta:2, diff:8, buffo:"Si srotola tutto se qualcuno tira il filo (perde 2 Grinta)"},{nome:"Topo a Molla", grinta:2, diff:8, buffo:"Si scarica dopo due turni e si ferma"},{nome:"Pallina Sonaglino", grinta:4, diff:12, buffo:"Fa un rumore insopportabile: chi la colpisce deve tapparsi le orecchie"}],
+      pianoB:"Gli eroi lanciano un gomitolo lontano e tutti i giocattoli gli corrono dietro."},
+    {tipo:"sfidaPazza", in:"G", titolo:"La gara di miagolii",
+      leggi:"Davanti alla stanza di Sir Baffo c'è la sua guardia del corpo, una gatta persiana enorme: «Passa solo chi miagola come un vero gatto di classe!»",
+      succede:"Ogni eroe miagola davvero al tavolo nel modo più elegante possibile, poi tira d20 + Fantasia contro 12. Se fa ridere la gatta (il tavolo), +5.",
+      pianoB:"La gatta persiana si sdraia a pancia in su per farsi grattare e si dimentica di fare la guardia."},
+    {tipo:"boss", in:"LCG", titolo:"Sir Baffo",
+      leggi:"Un gatto nero con un mantello e un cappello da mago troppo grande agita la bacchetta: «Miao! Finalmente sono io il mago! Basta crocchette, da oggi si mangia solo salmone!»",
+      avversari:[{nome:"Sir Baffo", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno agita un filo o un laccio davanti a lui", boss:true}],
+      succede:"Se vincono parlando, Sir Baffo ammette che voleva solo più attenzioni e più coccole.",
+      pianoB:"Sir Baffo vede un puntino di luce rossa sul muro e lo insegue dimenticando la bacchetta."},
+    {tipo:"festa", in:"LCG", titolo:"Tutto torna normale (quasi)",
+      leggi:"Bartolo annulla gli incantesimi, ma una mucca continua a volare perché le piace troppo. Sir Baffo ottiene il salmone una volta alla settimana e un cuscino nuovo.",
+      succede:"Ogni eroe racconta quale incantesimo avrebbe fatto con la bacchetta. Medaglie e stelline!",
+      tesoro:"Campanellino di Sir Baffo (non comune): +2 alle prove di Furbizia per muoversi in silenzio o atterrare in piedi"},
+  ]
+},
+{
+  id:"scope", titolo:"La Gara delle Scope Volanti", luogo:"Cielo", eta:"8+", icona:"🧹",
+  trama:"Gli eroi partecipano alla Gran Corsa delle Scope tra le nuvole. Qualcuno però sta truccando la gara per far vincere la scopa d'oro del Conte Turbo.",
+  cattivo:"Il Conte Turbo",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Pronti, partenza... scopa!",
+      leggi:"Sulla collina delle streghe ci sono cento scope in fila. Una strega anziana con un megafono a forma di fungo annuncia: «Benvenuti alla Gran Corsa! Il vincitore riceverà il Trofeo delle Nuvole!»",
+      succede:"Gli eroi ricevono scope vecchiotte e un po' pigre. Il Conte Turbo, sulla sua scopa d'oro, li guarda e ride.",
+      prove:[{cosa:"Convincere la scopa pigra a partire", car:"Fantasia", diff:8},{cosa:"Tenersi in equilibrio al decollo", car:"Forza", diff:12}],
+      pianoB:"La scopa pigra starnutisce polvere e parte a razzo da sola."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il percorso tra le nuvole",
+      leggi:"Il percorso passa tra nuvole di zucchero filato, un arcobaleno-scivolo e uno stormo di oche che vanno nella direzione sbagliata.",
+      prove:[{cosa:"Schivare le oche distratte", car:"Furbizia", diff:12},{cosa:"Scendere dall'arcobaleno senza perdere velocità", car:"Forza", diff:8}],
+      pianoB:"Una nuvola gentile soffia alle spalle degli eroi e li spinge avanti."},
+    {tipo:"enigma", in:"LCG", titolo:"Il portale del vento",
+      leggi:"A metà percorso c'è un portale fatto di vento. Una voce soffiata sussurra: «Ssssolo chi indovina passsssa...»",
+      enigma:{domanda:"Entro dalla finestra ma non la rompo, scaldo senza fuoco e di notte me ne vado. Cosa sono?", risposta:"La luce del sole", indizi:["Al mattino vi sveglia","Non si può toccare","Arriva dal cielo ogni giorno"]},
+      pianoB:"Il vento si stufa di aspettare e li butta dall'altra parte con una folata."},
+    {tipo:"sfida", in:"CG", titolo:"I corvi del Conte",
+      leggi:"Tre corvi con gli occhialoni da aviatore cercano di far cadere gli eroi dalle scope: «Il Conte deve vincere! Caw caw!»",
+      avversari:[{nome:"Corvo Pilota", grinta:2, diff:8, buffo:"Si perde se qualcuno gli indica la direzione sbagliata"},{nome:"Corvo Acrobata", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno fa un'acrobazia più bella della sua"}],
+      pianoB:"I corvi si scontrano tra loro in un groviglio di piume."},
+    {tipo:"sfidaPazza", in:"G", titolo:"La prova del giro della morte",
+      leggi:"Nell'ultimo tratto c'è un anello di nuvola: bisogna fare un giro della morte urlando il proprio grido di battaglia!",
+      succede:"Ogni eroe urla davvero al tavolo il suo grido di battaglia mentre mima il giro, poi tira d20 + Forza contro 12. Se l'urlo è epico, +5.",
+      pianoB:"Tutti fanno il giro insieme tenendosi per mano e nessuno cade."},
+    {tipo:"boss", in:"LCG", titolo:"Il Conte Turbo",
+      leggi:"Sul rettilineo finale il Conte affianca gli eroi con la sua scopa d'oro e un razzo nascosto sotto il mantello: «Il trofeo è mio! Nessuno batte il Conte Turbo!»",
+      avversari:[{nome:"Conte Turbo", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno scopre e nomina uno dei suoi trucchi", boss:true}],
+      succede:"Se lo smascherano, i giudici squalificano il Conte, che però chiede di rifare la gara senza trucchi.",
+      pianoB:"Il razzo del Conte fa fumo nero e lo spedisce nella direzione opposta, dritto nello stagno."},
+    {tipo:"festa", in:"LCG", titolo:"Il Trofeo delle Nuvole",
+      leggi:"Gli eroi tagliano il traguardo tra gli applausi. Il trofeo viene diviso tra tutti i partecipanti onesti, e il Conte promette di allenarsi davvero.",
+      succede:"Ogni eroe dà un nome alla propria scopa. Medaglie e stelline!",
+      tesoro:"Scopa Pigra (non comune): una volta per partita vola per una scena intera, ma va lenta e sbuffa"},
+  ]
+},
+{
+  id:"dente", titolo:"Il Gigante col Mal di Denti", luogo:"Colline", eta:"8+", icona:"🦷",
+  trama:"Un gigante ha un mal di denti terribile e i suoi lamenti fanno tremare le colline: le case crollano, le mucche fanno il latte già frullato. Bisogna curarlo prima che distrugga tutto.",
+  cattivo:"La Carie Kaos, regina dei batteri",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il terremoto che piange",
+      leggi:"Il terreno trema a ogni urlo: «AHIAAAA!» Dalle colline arriva un pianto così forte che le finestre vibrano. La dottoressa del paese, con una borsa enorme, chiama gli eroi: «Serve una squadra di dentisti coraggiosi!»",
+      succede:"La dottoressa consegna uno spazzolino grande come una scopa, un tubetto di dentifricio da dieci chili e una torcia.",
+      prove:[{cosa:"Trasportare l'attrezzatura", car:"Forza", diff:12},{cosa:"Restare in piedi durante le scosse", car:"Furbizia", diff:8}],
+      pianoB:"Un carretto trainato da un asino coraggioso porta tutto al posto loro."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il gigante accucciato",
+      leggi:"Il gigante è seduto sulla collina con una sciarpa legata attorno alla faccia. È grande come una montagna e ha paura del dentista.",
+      prove:[{cosa:"Convincerlo ad aprire la bocca", car:"Fantasia", diff:12},{cosa:"Arrampicarsi fino alla bocca", car:"Forza", diff:12}],
+      pianoB:"Il gigante sbadiglia per il sonno e la bocca resta spalancata."},
+    {tipo:"enigma", in:"LCG", titolo:"La domanda del dente saggio",
+      leggi:"Dentro la bocca un dente del giudizio, vecchio e con gli occhiali, ferma gli eroi: «Sono il più saggio della bocca. Rispondete e vi dirò dov'è il dente malato.»",
+      enigma:{domanda:"Ho tanti denti ma non mordo mai, e mi usi ogni mattina per i capelli. Cosa sono?", risposta:"Il pettine", indizi:["Si usa in bagno","I miei denti sono in fila","Passa tra i capelli"]},
+      pianoB:"Il dente saggio indica comunque la strada: «Laggiù, dove c'è puzza di caramella!»"},
+    {tipo:"sfida", in:"CG", titolo:"I batteri ballerini",
+      leggi:"Sui denti ballano batteri verdi con le magliette \"Viva lo zucchero\": «Questa bocca è casa nostra! Fuori i dentisti!»",
+      avversari:[{nome:"Batterio Bomba", grinta:2, diff:8, buffo:"Scappa urlando se vede il dentifricio"},{nome:"Batterio Bomba bis", grinta:2, diff:8, buffo:"Si arrende se qualcuno canta la canzone dello spazzolino"},{nome:"Batterio Muscolo", grinta:4, diff:12, buffo:"Perde 2 Grinta per ogni sciacquo d'acqua"}],
+      pianoB:"Il gigante beve un sorso d'acqua e i batteri vengono spazzati via da un'onda."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il nascondiglio di caramelle",
+      leggi:"Dietro un molare c'è un deposito segreto di caramelle appiccicose: il gigante le mangiava di nascosto ogni notte!",
+      succede:"Bisogna portare via le caramelle senza restare incollati.",
+      prove:[{cosa:"Staccare le caramelle", car:"Forza", diff:12},{cosa:"Convincere il gigante a rinunciarci", car:"Fantasia", diff:12}],
+      pianoB:"Il gigante, pentito, sputa tutte le caramelle in un lago lontano: splash."},
+    {tipo:"boss", in:"LCG", titolo:"La Carie Kaos",
+      leggi:"Dentro il dente malato vive una regina batterio nera con la corona di zucchero: «Questo dente è il mio castello! E presto conquisterò tutta la bocca!»",
+      avversari:[{nome:"Carie Kaos", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno mima di lavarsi i denti", boss:true}],
+      succede:"Quando la Carie viene sconfitta, il dente si può curare e il dolore passa di colpo.",
+      pianoB:"Arriva il collutorio alla menta: la Carie, disgustata dal fresco, scappa via urlando."},
+    {tipo:"festa", in:"LCG", titolo:"Il sorriso del gigante",
+      leggi:"Il gigante sorride per la prima volta dopo settimane: il suo sorriso illumina tutte le colline. Promette di lavarsi i denti tre volte al giorno.",
+      succede:"Ogni eroe fa il suo sorriso più bello al tavolo. Medaglie e stelline!",
+      tesoro:"Dente da Latte del Gigante (raro): grande come un sasso, è uno scudo durissimo (+2 a una prova per difendersi, una volta per scena)"},
+  ]
+},
+{
+  id:"fantasma", titolo:"La Nave Fantasma che aveva Paura del Buio", luogo:"Mare", eta:"8+", icona:"👻",
+  trama:"Ogni notte una nave fantasma si avvicina al porto con tutte le luci accese e spaventa i pescatori. In realtà la nave cerca qualcuno che riaccenda la lanterna del suo capitano.",
+  cattivo:"La Seppia dell'Ombra",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Luci nella nebbia",
+      leggi:"Al porto i pescatori tremano. Nella nebbia si vede una nave trasparente piena di luci, con le vele che sospirano: «Uuuuh... la lanterna... uuuuh...»",
+      succede:"Una vecchia pescatrice racconta che la nave cerca la lanterna del capitano Pallido, persa in fondo al mare cento anni fa.",
+      prove:[{cosa:"Avvicinarsi alla nave senza scappare", car:"Forza", diff:8},{cosa:"Capire cosa vuole la nave", car:"Furbizia", diff:12}],
+      pianoB:"La nave cala una passerella luminosa: è un invito a salire."},
+    {tipo:"esplorazione", in:"CG", titolo:"L'equipaggio di fantasmi",
+      leggi:"Sulla nave ci sono fantasmi marinai che giocano a carte, un fantasma cuoco che cucina zuppa invisibile e un pappagallo fantasma che ripete tutto.",
+      succede:"I fantasmi hanno paura del buio: senza la lanterna del capitano, ogni notte diventa più scura.",
+      prove:[{cosa:"Vincere a carte contro un fantasma", car:"Furbizia", diff:12},{cosa:"Assaggiare la zuppa invisibile facendo finta che sia buona", car:"Fantasia", diff:8}],
+      pianoB:"Il pappagallo fantasma ripete per sbaglio il segreto: «La lanterna è nella Grotta Nera!»"},
+    {tipo:"enigma", in:"LCG", titolo:"Il diario del capitano",
+      leggi:"Nella cabina c'è il diario del capitano Pallido. L'ultima pagina dice: «Chi vuole trovare la mia lanterna deve rispondere a questo...»",
+      enigma:{domanda:"Ho un letto ma non dormo mai, ho una bocca ma non parlo, corro sempre ma non mi stanco. Cosa sono?", risposta:"Il fiume", indizi:["Porto l'acqua fino al mare","Il mio letto è fatto di sassi","Ci nuotano i pesci"]},
+      pianoB:"Una pagina del diario vola via e si posa su una mappa con una X sulla Grotta Nera."},
+    {tipo:"sfida", in:"CG", titolo:"I granchi delle tenebre",
+      leggi:"All'ingresso della Grotta Nera granchi neri con chele lucenti schioccano nel buio: «Clac clac! Qui comanda l'Ombra!»",
+      avversari:[{nome:"Granchio Clac", grinta:2, diff:8, buffo:"Cammina sempre di lato e sbaglia bersaglio con un 1 o 2 al d6"},{nome:"Granchio Clac Clac", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno lo illumina con una luce"}],
+      pianoB:"Una lucciola di mare si accende e i granchi scappano a nascondersi sotto i sassi."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il capitano è ancora qui",
+      leggi:"Nella grotta c'è il fantasma del capitano Pallido, seduto al buio. Non è cattivo: è rimasto lì cento anni perché ha paura di uscire senza la sua lanterna.",
+      succede:"Il capitano racconta che la Seppia dell'Ombra gli ha rubato la lanterna per mangiarsi la luce.",
+      prove:[{cosa:"Dare coraggio al capitano", car:"Fantasia", diff:12}],
+      pianoB:"Gli eroi accendono una candelina e il capitano, commosso, decide di seguirli."},
+    {tipo:"boss", in:"LCG", titolo:"La Seppia dell'Ombra",
+      leggi:"Una seppia gigante fatta di buio stringe la lanterna nei tentacoli e spruzza inchiostro nero: «La luce è buonissima! La mangio tutta, gnam!»",
+      avversari:[{nome:"Seppia dell'Ombra", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno racconta una cosa allegra e luminosa", boss:true}],
+      succede:"Se vincono con le parole, la Seppia ammette che vive al buio da sola e voleva un po' di luce tutta per sé. Il capitano le regala una lucciola.",
+      pianoB:"La Seppia spruzza troppo inchiostro, non ci vede più e lascia cadere la lanterna."},
+    {tipo:"festa", in:"LCG", titolo:"La notte delle lanterne",
+      leggi:"La lanterna si accende e la nave fantasma brilla d'oro. Il capitano e l'equipaggio salutano e salpano verso le stelle. Al porto, da quella notte, si festeggia con le lanterne.",
+      succede:"Ogni eroe accende (a voce) una lanterna con un desiderio. Medaglie e stelline!",
+      tesoro:"Lanterna del Capitano Pallido (magica): fa luce anche dove non dovrebbe e mette in fuga le creature dell'ombra (+3 una volta per partita)"},
+  ]
+},
+{
+  id:"colori", titolo:"Il Ladro di Colori", luogo:"Villaggio grigio", eta:"8+", icona:"🎨",
+  trama:"Una mattina tutto il villaggio si sveglia in bianco e nero: fiori, case, vestiti e perfino l'arcobaleno sono grigi. Qualcuno ha rubato tutti i colori!",
+  cattivo:"Grigiolo, il pittore triste",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il mondo in bianco e nero",
+      leggi:"Gli eroi si svegliano e tutto è grigio: il cielo, le mele, perfino la loro faccia allo specchio. In piazza la gente è triste: «Senza colori non c'è più allegria!»",
+      succede:"Per terra c'è una scia di gocce colorate, le uniche rimaste: rosso, giallo e blu.",
+      prove:[{cosa:"Trovare l'unica goccia di colore rimasta", car:"Furbizia", diff:8},{cosa:"Rallegrare la piazza nonostante il grigio", car:"Fantasia", diff:12}],
+      pianoB:"Un bambino trova un pastello rosso sotto il letto: è ancora colorato e brilla verso il bosco."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il bosco sbiadito",
+      leggi:"Nel bosco gli animali sono tutti grigi e confusi: la volpe crede di essere un lupo, il pappagallo non sa più cantare. Recuperare un colore li fa tornare felici.",
+      prove:[{cosa:"Restituire il colore a un animale (inventando come)", car:"Fantasia", diff:12},{cosa:"Seguire le gocce senza perderle", car:"Furbizia", diff:8}],
+      pianoB:"Il pappagallo, appena tornato verde, canta la strada a squarciagola."},
+    {tipo:"enigma", in:"LCG", titolo:"Il ponte dei tre colori",
+      leggi:"Su un ponte ci sono tre barattoli vuoti: rosso, giallo, blu. Una scritta dice: «Mescolate i colori giusti per far apparire il ponte!»",
+      enigma:{domanda:"Il ponte è verde. Quali due colori dei barattoli dovete mescolare?", risposta:"Giallo e blu", indizi:["Uno è il colore del sole","L'altro è il colore del mare","Mescolati fanno il colore dell'erba"]},
+      pianoB:"Un barattolo si rovescia da solo, i colori si mescolano a caso e per fortuna esce verde."},
+    {tipo:"sfida", in:"CG", titolo:"Le macchie dispettose",
+      leggi:"Macchie grigie con gli occhietti saltano fuori dalle pozzanghere e cercano di sbiadire gli eroi: «Tutto grigio! Tutto uguale! Tutto noioso!»",
+      avversari:[{nome:"Macchia Sbiadita", grinta:2, diff:8, buffo:"Si scioglie se qualcuno dice il suo colore preferito"},{nome:"Macchia Gigante", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno descrive un tramonto"}],
+      pianoB:"Comincia a piovere e le macchie si lavano via."},
+    {tipo:"sfidaPazza", in:"G", titolo:"Il quadro vivente",
+      leggi:"Davanti alla casa del ladro c'è una cornice gigante vuota. Una scritta dice: «Entra solo chi diventa un quadro!»",
+      succede:"Ogni eroe si mette in posa da quadro famoso inventato e resta immobile 10 secondi mentre gli altri provano a farlo ridere. Poi tira d20 + Forza contro 12. Se non ride, +5.",
+      pianoB:"La cornice ride lei per prima e si apre."},
+    {tipo:"boss", in:"LCG", titolo:"Grigiolo, il pittore triste",
+      leggi:"In una soffitta piena di barattoli con tutti i colori del mondo c'è un pittore magro con un berretto grigio: «I colori sono MIEI! Il mio quadro deve essere il più colorato di tutti, anche se il mondo resta grigio!»",
+      avversari:[{nome:"Grigiolo", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno fa un complimento sincero a un suo quadro", boss:true}],
+      succede:"Se vincono con le parole, Grigiolo ammette che nessuno guardava mai i suoi quadri e si sentiva grigio dentro.",
+      pianoB:"Grigiolo inciampa e rovescia tutti i barattoli dalla finestra: i colori volano sul villaggio da soli."},
+    {tipo:"festa", in:"LCG", titolo:"La festa dei colori",
+      leggi:"I colori tornano ovunque, più brillanti di prima. In piazza si fa una mostra dei quadri di Grigiolo, che finalmente sorride (con un berretto arancione).",
+      succede:"Ogni eroe dice di che colore è oggi il suo umore. Medaglie e stelline! (Ottimo momento per colorare le schede!)",
+      tesoro:"Pennello di Grigiolo (raro): una volta per partita dipinge un oggetto semplice che diventa vero per una scena"},
+  ]
+},
+{
+  id:"grifone", titolo:"Le Uova del Grifone", luogo:"Rupe", eta:"8+", icona:"🥚",
+  trama:"Mamma Grifone ha perso tre uova durante una tempesta: sono cadute in tre posti diversi della valle. Gli eroi devono ritrovarle prima che si schiudano lontano dalla mamma.",
+  cattivo:"Il Lupo Frittata, che vuole farsi la colazione più grande del mondo",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il pianto della rupe",
+      leggi:"Sulla rupe un grifone enorme, metà aquila e metà leone, singhiozza con un fazzoletto grande come una tovaglia: «Le mie uova! Il vento le ha portate via! Si schiuderanno al tramonto!»",
+      succede:"La mamma sa che un uovo è nel fiume, uno nel nido delle api e uno è stato visto vicino alla tana del Lupo Frittata.",
+      prove:[{cosa:"Promettere aiuto in modo convincente", car:"Fantasia", diff:8},{cosa:"Scendere dalla rupe", car:"Forza", diff:12}],
+      pianoB:"Mamma Grifone li porta giù in volo, uno alla volta, tenendoli delicatamente con il becco."},
+    {tipo:"esplorazione", in:"CG", titolo:"L'uovo nel fiume",
+      leggi:"Il primo uovo galleggia nel fiume, trascinato dalla corrente verso una cascata. Delle trote curiose lo spingono con il naso come una palla.",
+      prove:[{cosa:"Afferrare l'uovo prima della cascata", car:"Forza", diff:12},{cosa:"Convincere le trote a passarvelo", car:"Fantasia", diff:8}],
+      pianoB:"Un castoro costruisce una diga lampo e l'uovo si ferma proprio lì."},
+    {tipo:"enigma", in:"LCG", titolo:"La regina delle api",
+      leggi:"Il secondo uovo è nell'alveare. La regina delle api, con una coroncina di cera, ronza: «Ve lo do se risolvete il mio indovinello!»",
+      enigma:{domanda:"Cosa bisogna rompere prima di poterlo usare?", risposta:"L'uovo", indizi:["Si usa per fare le frittate","Ha il guscio","Lo fanno le galline (e anche i grifoni!)"]},
+      pianoB:"La regina si commuove pensando alla mamma grifone e lo restituisce lo stesso."},
+    {tipo:"sfida", in:"CG", titolo:"I lupetti cuochi",
+      leggi:"Davanti alla tana tre lupetti con il cappello da cuoco preparano padelle e forchette: «Il capo vuole la frittata gigante! Giù le zampe da quell'uovo!»",
+      avversari:[{nome:"Lupetto Padella", grinta:2, diff:8, buffo:"Si brucia le zampe se sbaglia un attacco"},{nome:"Lupetta Frusta", grinta:2, diff:8, buffo:"Si distrae se qualcuno parla di ricette"},{nome:"Lupone Sous-chef", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno critica la sua cucina"}],
+      pianoB:"Dalla cucina esce un fumo nero di frittata bruciata e i lupetti corrono a spegnere il fuoco."},
+    {tipo:"colpoDiScena", in:"G", titolo:"L'uovo si muove!",
+      leggi:"L'ultimo uovo trema, si crepa... e ne esce un piccolo grifone che sbatte le alucce e chiama «Mamma!» guardando proprio uno degli eroi.",
+      succede:"Il cucciolo pensa che l'eroe sia la sua mamma. Bisogna proteggerlo e portarlo in salvo mentre arriva il Lupo.",
+      prove:[{cosa:"Calmare il cucciolo che pigola fortissimo", car:"Fantasia", diff:12},{cosa:"Nasconderlo in fretta", car:"Furbizia", diff:8}],
+      pianoB:"Il cucciolo si nasconde da solo nello zaino dell'eroe e fa il pisolino."},
+    {tipo:"boss", in:"LCG", titolo:"Il Lupo Frittata",
+      leggi:"Un lupo enorme con un grembiule a cuori e una padella gigante si lecca i baffi: «Tre uova di grifone! La colazione più grande del mondo! Datemele, su!»",
+      avversari:[{nome:"Lupo Frittata", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli propone una ricetta senza uova", boss:true}],
+      succede:"Se vincono con le parole, il Lupo scopre che i pancake di mela sono buonissimi e diventa vegetariano (quasi).",
+      pianoB:"Arriva Mamma Grifone dal cielo con un ruggito: il Lupo scappa lasciando la padella."},
+    {tipo:"festa", in:"LCG", titolo:"Tre grifoncini",
+      leggi:"Al tramonto le uova si schiudono tutte nel nido. Mamma Grifone abbraccia gli eroi con le ali e i tre grifoncini li nominano zii onorari.",
+      succede:"Ogni eroe dà un nome a uno dei grifoncini. Medaglie e stelline!",
+      tesoro:"Piuma di Grifone (leggendaria se fine di un arco, altrimenti rara): una volta per partita chiama Mamma Grifone per un volo o un aiuto in battaglia"},
+  ]
+},
+{
+  id:"sottosopra", titolo:"Il Mercato Sottosopra", luogo:"Città degli gnomi", eta:"8+", icona:"🙃",
+  trama:"Nella città degli gnomi un incantesimo ha messo tutto sottosopra: si cammina sul soffitto, si dice ciao per dire arrivederci, e al mercato si paga per regalare. Il Gran Mercato rischia di essere annullato.",
+  cattivo:"Il Folletto Rovescio",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Arrivederci, cioè ciao!",
+      leggi:"Gli eroi entrano in città e uno gnomo li saluta camminando a testa in giù sul soffitto di una casa: «Arrivederci! Cioè... ciao! Aiuto, è tutto al contrario da stamattina!»",
+      succede:"Il sindaco gnomo spiega che è colpa di un folletto dispettoso che si nasconde al mercato.",
+      prove:[{cosa:"Camminare a testa in giù senza vomitare", car:"Forza", diff:12},{cosa:"Parlare al contrario per farsi capire", car:"Furbizia", diff:8}],
+      pianoB:"Gli eroi si mettono a fare la verticale e finalmente vedono tutto dritto."},
+    {tipo:"esplorazione", in:"CG", titolo:"Le bancarelle matte",
+      leggi:"Al mercato le mele sono quadrate, il pane si mangia te, e un venditore di ombrelli li vende... per la pioggia che sale verso l'alto.",
+      prove:[{cosa:"Comprare qualcosa con le regole sottosopra", car:"Furbizia", diff:12},{cosa:"Ripararsi dalla pioggia che sale", car:"Furbizia", diff:8}],
+      pianoB:"Una venditrice di cappelli dice per sbaglio la verità: «Il folletto è nella fontana!»"},
+    {tipo:"enigma", in:"LCG", titolo:"La fontana al contrario",
+      leggi:"La fontana spruzza l'acqua verso il basso dentro la terra. Sul bordo è incisa una domanda, scritta naturalmente al contrario.",
+      enigma:{domanda:"Cosa sale e non scende mai?", risposta:"L'età", indizi:["Ce l'avete tutti","Aumenta a ogni compleanno","Si conta in anni"]},
+      pianoB:"La fontana fa un singhiozzo e sputa fuori un biglietto: la risposta era ETÀ."},
+    {tipo:"sfida", in:"CG", titolo:"Le guardie capovolte",
+      leggi:"Due guardie gnome con le armature messe al contrario (l'elmo sui piedi) sbarrano la strada: «Vietato passare! Cioè... prego passate! No, vietato!»",
+      avversari:[{nome:"Guardia Capovolta", grinta:2, diff:8, buffo:"Si confonde se le dite di NON fermarvi"},{nome:"Guardia Testa-Piedi", grinta:4, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno le parla al contrario"}],
+      pianoB:"Le guardie inciampano nei propri elmi-scarpe e si addormentano dove cadono."},
+    {tipo:"sfidaPazza", in:"G", titolo:"Il ballo al contrario",
+      leggi:"Il folletto ha organizzato una festa: chi vuole parlargli deve ballare tutto al contrario, camminando all'indietro!",
+      succede:"Ogni eroe fa un balletto al contrario al tavolo (gesti all'indietro, parole al contrario), poi tira d20 + Fantasia contro 12. Se il tavolo ride, +5.",
+      pianoB:"Il folletto ride così tanto che cade dalla sedia e si ritrova davanti agli eroi."},
+    {tipo:"boss", in:"LCG", titolo:"Il Folletto Rovescio",
+      leggi:"Un folletto con un cappello a punta all'ingiù e la giacca al rovescio fa le capriole: «Il mondo dritto è noioso! Sottosopra è più divertente! Non lo rimetterò mai a posto!»",
+      avversari:[{nome:"Folletto Rovescio", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli fa una richiesta al contrario (es. 'non arrenderti!')", boss:true}],
+      succede:"Se vincono con astuzia, il folletto accetta di rimettere tutto dritto in cambio di un giorno sottosopra all'anno.",
+      pianoB:"Il folletto fa una capriola di troppo, perde il cappello magico e l'incantesimo si spezza."},
+    {tipo:"festa", in:"LCG", titolo:"Il Gran Mercato",
+      leggi:"Tutto torna dritto e il Gran Mercato si fa. Da quell'anno la città festeggia anche il Giorno Sottosopra, con il folletto come re della festa.",
+      succede:"Ogni eroe dice il proprio nome al contrario. Medaglie e stelline!",
+      tesoro:"Cappello Rovescio del Folletto (raro): una volta per partita trasforma un insuccesso in un successo... ma succede in modo buffo"},
+  ]
+},
+{
+  id:"robot", titolo:"Il Robot dell'Inventore Pazzo", luogo:"Laboratorio", eta:"8+", icona:"🤖",
+  trama:"La professoressa Bullona ha costruito un robot aiutante, ma un fulmine lo ha impazzito: ora vuole mettere in ordine tutta la città, anche le nuvole e i gatti.",
+  cattivo:"RIORDINATOR 3000",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Tutto in ordine!",
+      leggi:"In città è tutto troppo in ordine: gli alberi sono potati a forma di cubo, i gatti sono in fila per colore e il cane del panettiere è stato pettinato con la riga in mezzo. Una voce metallica rimbomba: «ORDINE! ORDINE!»",
+      succede:"La professoressa Bullona, con i capelli dritti e gli occhiali fumanti, chiede aiuto: il suo robot RIORDINATOR è impazzito.",
+      prove:[{cosa:"Capire gli schemi del robot", car:"Furbizia", diff:12},{cosa:"Liberare i gatti messi in fila", car:"Fantasia", diff:8}],
+      pianoB:"La professoressa ha un telecomando: funziona solo per indicare dove si trova il robot."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il laboratorio esploso",
+      leggi:"Il laboratorio è pieno di invenzioni strane: un tostapane che spara frittelle, un ombrello che canta e un aspirapolvere che vuole solo coccole.",
+      succede:"Le invenzioni possono aiutare gli eroi, se riescono a farle funzionare.",
+      prove:[{cosa:"Aggiustare un'invenzione utile", car:"Furbizia", diff:12},{cosa:"Sfuggire all'aspirapolvere affettuoso", car:"Forza", diff:8}],
+      pianoB:"Il tostapane spara una frittella con sopra disegnata la mappa del laboratorio."},
+    {tipo:"enigma", in:"LCG", titolo:"La porta a combinazione",
+      leggi:"La porta del deposito ha un lucchetto con un microfono. Una voce robotica dice: «Pronunciare la parola segreta. Indizio: indovinello.»",
+      enigma:{domanda:"Ho quattro gambe ma non cammino, ci mettete sopra il piatto e mangiate tutti insieme. Cosa sono?", risposta:"Il tavolo", indizi:["Sono in cucina","Le sedie mi stanno intorno","Ci giocate anche a Draghetti e Dadini!"]},
+      pianoB:"La professoressa ricorda di aver scritto la parola segreta sotto la sua scarpa."},
+    {tipo:"sfida", in:"CG", titolo:"I mini-robot spazzini",
+      leggi:"Tre piccoli robot con le scope al posto delle braccia avanzano: «Disordine rilevato! Pulire! Pulire!»",
+      avversari:[{nome:"Robottino Scopetta", grinta:2, diff:8, buffo:"Si blocca se qualcuno butta per terra delle briciole (deve pulirle subito)"},{nome:"Robottino Paletta", grinta:2, diff:8, buffo:"Va in tilt se gli fate una domanda che non ha risposta"},{nome:"Robottone Lavatrice", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno gli fa girare la testa (fa la centrifuga)"}],
+      pianoB:"Qualcuno stacca la spina centrale e tutti i robottini si spengono con un \"bip\" triste."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il cuore del robot",
+      leggi:"In un angolo c'è il progetto di RIORDINATOR. La professoressa lo aveva costruito con un cuore elettronico che il fulmine ha bruciato. Senza il cuore il robot capisce solo l'ordine.",
+      succede:"Se gli eroi costruiscono un cuore nuovo (con le invenzioni del laboratorio), il robot tornerà buono.",
+      prove:[{cosa:"Costruire un cuore elettronico", car:"Furbizia", diff:12},{cosa:"Dargli un nome e un'emozione", car:"Fantasia", diff:8}],
+      pianoB:"La professoressa usa il suo orologio a forma di cuore: funziona lo stesso."},
+    {tipo:"boss", in:"LCG", titolo:"RIORDINATOR 3000",
+      leggi:"Un robot alto come un armadio, con sei braccia e una luce rossa al posto degli occhi, avanza: «CREATURE DISORDINATE RILEVATE. AVVIO RIORDINO TOTALE!»",
+      avversari:[{nome:"RIORDINATOR 3000", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno fa una cosa completamente a caso e senza senso", boss:true}],
+      succede:"Quando la Grinta finisce, gli eroi possono inserire il cuore nuovo: il robot si riaccende con occhi azzurri e dice «Ciao amici».",
+      pianoB:"Il robot prova a mettere in ordine sé stesso, si smonta in pezzi ordinatissimi e si ferma."},
+    {tipo:"festa", in:"LCG", titolo:"Il robot amico",
+      leggi:"RIORDINATOR diventa il robot aiutante della città: mette in ordine solo quando glielo chiedono, e ha imparato a ballare (male).",
+      succede:"Ogni eroe inventa un'invenzione pazza. Medaglie e stelline!",
+      tesoro:"Chiave Inglese della Bullona (non comune): +2 a una prova per aggiustare, aprire o smontare qualcosa"},
+  ]
+},
+{
+  id:"torneo", titolo:"Il Torneo dei Cavalieri Sgangherati", luogo:"Torneo", eta:"8+", icona:"⚔️",
+  trama:"Il Re organizza un torneo: il vincitore diventerà Cavaliere della Tavola Quadrata. Gli eroi si iscrivono, ma il Cavaliere Nero sta battendo tutti con un trucco.",
+  cattivo:"Il Cavaliere Nero (che sotto l'armatura nasconde un segreto)",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Le iscrizioni",
+      leggi:"Nel prato del castello ci sono tende colorate e bandiere. Un araldo con la voce stridula legge l'elenco: «Ser Polpetta! Dama Cipolla! Il Cavaliere Nero! E... chi siete voi?»",
+      succede:"Gli eroi si iscrivono con un nome da cavaliere inventato al momento. Il Cavaliere Nero ha già vinto dieci sfide senza mai alzare la visiera.",
+      prove:[{cosa:"Inventare un nome da cavaliere e presentarsi con stile", car:"Fantasia", diff:8},{cosa:"Montare su un cavallo (o un asino) poco collaborativo", car:"Forza", diff:12}],
+      pianoB:"L'asino si affeziona all'eroe che gli dà una carota e lo segue ovunque."},
+    {tipo:"sfida", in:"CG", titolo:"La giostra",
+      leggi:"Prima prova: la giostra. Gli eroi devono affrontare i cavalieri di Ser Polpetta, che usa una lancia con in punta... una polpetta.",
+      avversari:[{nome:"Scudiero di Ser Polpetta", grinta:2, diff:8, buffo:"Si ferma a mangiare la polpetta della sua lancia"},{nome:"Ser Polpetta", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno gli dice che le polpette della nonna sono più buone"}],
+      pianoB:"Ser Polpetta si ferma per merenda e si ritira soddisfatto."},
+    {tipo:"enigma", in:"LCG", titolo:"La prova del saggio",
+      leggi:"Seconda prova: il mago del Re, con una barba lunga fino ai piedi, pone l'indovinello del torneo.",
+      enigma:{domanda:"Un mattone pesa un chilo più mezzo mattone. Quanto pesa un mattone intero?", risposta:"Due chili", indizi:["Mezzo mattone pesa quanto un chilo","Quindi due metà fanno...","Un chilo + un chilo"]},
+      pianoB:"Il mago si addormenta a metà spiegazione e la prova viene dichiarata superata da tutti."},
+    {tipo:"sfidaPazza", in:"G", titolo:"Il duello di complimenti",
+      leggi:"Terza prova: il duello di cortesia. Vince chi fa il complimento più bello e cavalleresco alla Regina, che ha un cappello a forma di torta nuziale.",
+      succede:"Ogni eroe fa davvero un inchino e un complimento al tavolo, poi tira d20 + Fantasia contro 12. Se la Regina (il master) arrossisce, +5.",
+      pianoB:"La Regina ride così tanto che il cappello cade e dichiara tutti vincitori."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il trucco del Cavaliere Nero",
+      leggi:"Nella tenda del Cavaliere Nero gli eroi trovano una cosa strana: l'armatura ha delle molle nelle gambe e un piccolo sgabello. Dentro c'è qualcuno di molto più piccolo!",
+      prove:[{cosa:"Scoprire il segreto senza farsi notare", car:"Furbizia", diff:12}],
+      pianoB:"Un elmo cade e rotola fuori dalla tenda: dentro c'è un biglietto firmato \"Pippa, 10 anni\"."},
+    {tipo:"boss", in:"LCG", titolo:"Il Cavaliere Nero",
+      leggi:"Nella finale il Cavaliere Nero scende in campo con la spada di legno. La folla trattiene il fiato. «Nessuno mi batterà! Devo vincere a tutti i costi!»",
+      avversari:[{nome:"Cavaliere Nero", grinta:8, diff:12, buffo:"Perde 2 Grinta se qualcuno lo incoraggia invece di insultarlo", boss:true}],
+      succede:"Sotto l'armatura c'è Pippa, la figlia della cuoca, che voleva diventare cavaliere ma non la lasciavano iscriversi perché era 'troppo piccola'.",
+      pianoB:"Le molle dell'armatura scattano e il Cavaliere Nero fa un salto altissimo, atterrando su un pagliaio con l'elmo che vola via."},
+    {tipo:"festa", in:"LCG", titolo:"La Tavola Quadrata",
+      leggi:"Il Re, colpito dal coraggio di Pippa, cambia le regole: da oggi chiunque può diventare cavaliere. Pippa e gli eroi vengono nominati insieme Cavalieri della Tavola Quadrata.",
+      succede:"Ogni eroe pronuncia il proprio giuramento da cavaliere (buffo ma solenne). Medaglie e stelline!",
+      tesoro:"Spada di Legno di Pippa (rara): +2 alle prove per proteggere un amico in pericolo"},
+  ]
+},
+{
+  id:"palude", titolo:"La Strega del Pantano e la Pozione Sbagliata", luogo:"Palude", eta:"8+", icona:"🐸",
+  trama:"La strega Melmina voleva fare una pozione di bellezza ma ha sbagliato ingrediente: ora tutto il villaggio si trasforma in rane, uno alla volta, ogni volta che qualcuno starnutisce.",
+  cattivo:"Il Rospo Re, che vuole un regno pieno di rane",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Etciù... cra cra!",
+      leggi:"In piazza il fornaio starnutisce: «Etciù!» e puf, diventa una rana con il cappello da cuoco. Tutti si tappano il naso terrorizzati. Una rana con gli occhiali gracida: «Andate dalla strega del pantano! Cra!»",
+      succede:"Il villaggio dà agli eroi mollette per il naso e una mappa della palude disegnata su una foglia di ninfea.",
+      prove:[{cosa:"Non starnutire nel polline della piazza", car:"Forza", diff:12},{cosa:"Capire quello che dicono le rane", car:"Furbizia", diff:8}],
+      pianoB:"La rana con gli occhiali salta nello zaino di un eroe e fa da guida."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il pantano appiccicoso",
+      leggi:"La palude è piena di fango che fa BLOB e di zanzare che chiedono il permesso prima di pungere: «Scusi, posso? Solo un assaggino!»",
+      prove:[{cosa:"Attraversare il fango senza perdere le scarpe", car:"Forza", diff:12},{cosa:"Convincere le zanzare educate a lasciarvi stare", car:"Fantasia", diff:8}],
+      pianoB:"Una famiglia di tartarughe fa da ponte e gli eroi passano saltando sui gusci."},
+    {tipo:"enigma", in:"LCG", titolo:"La capanna della strega",
+      leggi:"La capanna della strega ha la porta a forma di bocca. La bocca sbadiglia e dice: «Melmina non riceve! A meno che non indoviniate...»",
+      enigma:{domanda:"Sono piena di buchi ma tengo l'acqua. Cosa sono?", risposta:"La spugna", indizi:["Mi usate per lavarvi","Sono morbida e gialla (a volte)","Se mi strizzi, piango acqua"]},
+      pianoB:"La porta starnutisce e diventa una rana: ora è solo un buco, si entra."},
+    {tipo:"colpoDiScena", in:"CG", titolo:"La strega pentita",
+      leggi:"Dentro, la strega Melmina piange sul calderone. Ha il naso a punta e i capelli verdi: «Non volevo! Il Rospo Re mi ha scambiato la polvere di fiori con polvere di rospo!»",
+      succede:"Per l'antidoto serve la corona del Rospo Re, fatta di un fiore magico.",
+      prove:[{cosa:"Consolare la strega e farsi dare la ricetta", car:"Fantasia", diff:8}],
+      pianoB:"Melmina dà comunque la ricetta tra un singhiozzo e l'altro."},
+    {tipo:"sfida", in:"CG", titolo:"Le guardie rane",
+      leggi:"Sulla ninfea reale ci sono rane guerriere con lance di canna: «Cra! Nessuno disturba Sua Maestà!»",
+      avversari:[{nome:"Rana Lanciera", grinta:2, diff:8, buffo:"Si distrae se vede una mosca"},{nome:"Rana Lanciera bis", grinta:2, diff:8, buffo:"Salta in acqua se qualcuno fa 'splash'"},{nome:"Ranocchione Capitano", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno gracida meglio di lui"}],
+      pianoB:"Qualcuno lancia una manciata di mosche (o uvetta) e le rane si tuffano tutte a mangiare."},
+    {tipo:"boss", in:"LCG", titolo:"Il Rospo Re",
+      leggi:"Su un trono di funghi c'è un rospo grasso con una corona di fiori viola: «Presto tutti saranno rane! E io sarò il re del regno più grande del mondo! CRA CRA CRA!»",
+      avversari:[{nome:"Rospo Re", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno lo chiama 'piccolo rospetto carino'", boss:true}],
+      succede:"Se vincono con le parole, il Rospo Re ammette che voleva solo dei sudditi che giocassero con lui.",
+      pianoB:"Il Rospo Re starnutisce e... si trasforma in un principe molto confuso, che restituisce la corona."},
+    {tipo:"festa", in:"LCG", titolo:"La festa dello starnuto",
+      leggi:"Melmina prepara l'antidoto e tutti tornano normali. Il fornaio sforna biscotti a forma di rana. Da quel giorno, quando qualcuno starnutisce, il villaggio risponde «Cra!» per ridere.",
+      succede:"Ogni eroe fa il suo miglior verso della rana. Medaglie e stelline!",
+      tesoro:"Ampolla di Melmina (non comune): una pozione che fa saltare altissimo come una rana (una volta)"},
+  ]
+},
+{
+  id:"faro", titolo:"Il Faro Spento", luogo:"Scogliera", eta:"8+", icona:"🗼",
+  trama:"Il vecchio faro della scogliera si è spento e le navi non trovano più la strada di casa. Il guardiano Nonno Bartolo è sparito e le gabbiane dicono che la luce è stata rubata.",
+  cattivo:"Il Polpo Collezionista di Luci",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"La notte senza faro",
+      leggi:"È notte e il porto è buio. All'orizzonte le navi suonano le sirene, perse. Una gabbiana arruffata atterra sulla testa di un eroe: «Il faro! La luce è sparita! E anche Nonno Bartolo!»",
+      succede:"Gli eroi salgono al faro con una lanterna da campeggio che fa una luce debolissima.",
+      prove:[{cosa:"Salire la scogliera nel vento", car:"Forza", diff:12},{cosa:"Capire la gabbiana che parla velocissimo", car:"Furbizia", diff:8}],
+      pianoB:"La gabbiana chiama le amiche e trasportano gli eroi in cima tirandoli per i vestiti."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il faro vuoto",
+      leggi:"Nel faro c'è la tazza di Nonno Bartolo ancora calda, una sedia a dondolo che dondola da sola e tracce bagnate di ventose che scendono verso il mare.",
+      prove:[{cosa:"Trovare gli indizi nella stanza", car:"Furbizia", diff:12},{cosa:"Calmare la sedia a dondolo fantasma (è solo il gatto)", car:"Fantasia", diff:8}],
+      pianoB:"Il gatto di Nonno Bartolo esce da sotto la sedia e corre verso la scala che scende negli scogli."},
+    {tipo:"enigma", in:"LCG", titolo:"La conchiglia parlante",
+      leggi:"Sulla spiaggia c'è una conchiglia gigante. Appoggiando l'orecchio si sente una voce: «Per entrare nella grotta del polpo, rispondi a questo...»",
+      enigma:{domanda:"Ho un occhio solo ma non vedo niente, e mi uso per cucire. Cosa sono?", risposta:"L'ago", indizi:["Sono sottile e appuntito","Nel mio occhio passa il filo","La nonna mi usa per i bottoni"]},
+      pianoB:"La conchiglia fa un rutto di acqua salata e la grotta si apre per l'onda."},
+    {tipo:"sfida", in:"CG", titolo:"I granchi guardiani",
+      leggi:"Granchi con i caschetti da minatore sorvegliano la grotta, ognuno con una piccola luce rubata in testa: «Nessuno tocca le luci del capo!»",
+      avversari:[{nome:"Granchio Lampadina", grinta:2, diff:8, buffo:"Si spegne se qualcuno gli soffia sopra"},{nome:"Granchio Torcia", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno lo abbaglia con una luce più forte"}],
+      pianoB:"Una grande onda entra nella grotta e i granchi vengono trascinati fuori ridendo."},
+    {tipo:"sfidaPazza", in:"G", titolo:"Il coro delle sirene stonate",
+      leggi:"Nella grotta tre sirene cantano malissimo. «Passa solo chi canta peggio di noi!»",
+      succede:"Ogni eroe canta davvero al tavolo la canzone più stonata possibile per 10 secondi, poi tira d20 + Fantasia contro 12. Se fa tappare le orecchie a tutti, +5.",
+      pianoB:"Le sirene ridono così tanto che perdono la voce e devono lasciar passare tutti."},
+    {tipo:"boss", in:"LCG", titolo:"Il Polpo Collezionista",
+      leggi:"Un polpo viola con otto tentacoli pieni di luci rubate (lucciole, candele, la luce del faro) e Nonno Bartolo legato con un'alga: «Le luci sono bellissime! Le voglio tutte nella mia grotta buia!»",
+      avversari:[{nome:"Polpo Collezionista", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli fa il solletico a un tentacolo", boss:true}],
+      succede:"Se vincono con le parole, il polpo confessa che ha paura del buio. Nonno Bartolo gli promette una lampada tutta sua.",
+      pianoB:"Il polpo si spaventa per un pesce palla che si gonfia e spruzza inchiostro, lasciando cadere tutto."},
+    {tipo:"festa", in:"LCG", titolo:"Il faro si riaccende",
+      leggi:"La luce torna nel faro e le navi entrano in porto suonando le sirene di gioia. Nonno Bartolo prepara cioccolata calda per tutti, polpo compreso.",
+      succede:"Ogni eroe racconta il momento in cui ha avuto più paura. Medaglie e stelline!",
+      tesoro:"Lucciola in Barattolo (comune): fa luce per una scena, e a volte dà consigli"},
+  ]
+},
+{
+  id:"dinosauri", titolo:"L'Isola dei Dinosauri Nani", luogo:"Isola", eta:"8+", icona:"🦕",
+  trama:"Gli eroi naufragano su un'isola dove vivono dinosauri piccoli come gatti. Il vulcano sta per fare una grande eruzione di... popcorn, e i dinosauri devono essere messi in salvo.",
+  cattivo:"Il T-Rex Rex, il più piccolo e prepotente dei dinosauri",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Naufraghi!",
+      leggi:"La barca degli eroi si incaglia su una spiaggia. Dal cespuglio sbuca un triceratopo grande come un barboncino: «Iiih! Umani! Siete venuti a salvarci dal vulcano?»",
+      succede:"Il vulcano brontola e sputa nuvolette di popcorn caldi. Il triceratopo, Trippi, spiega che l'eruzione grande arriverà al tramonto.",
+      prove:[{cosa:"Liberare la barca incagliata", car:"Forza", diff:12},{cosa:"Fare amicizia con Trippi", car:"Fantasia", diff:8}],
+      pianoB:"Trippi decide da solo che gli eroi sono i suoi nuovi migliori amici."},
+    {tipo:"esplorazione", in:"CG", titolo:"La giungla minuscola",
+      leggi:"Nella giungla gli alberi sono altissimi ma i dinosauri piccolissimi: pterodattili grandi come piccioni, diplodochi come bassotti, uova come palline da ping pong.",
+      prove:[{cosa:"Radunare i dinosauri sparpagliati", car:"Furbizia", diff:12},{cosa:"Portare le uova senza romperle", car:"Furbizia", diff:8}],
+      pianoB:"Gli eroi fischiano e tutti i dinosauri arrivano, credendo che sia ora di pranzo."},
+    {tipo:"enigma", in:"LCG", titolo:"Il totem antico",
+      leggi:"Davanti al ponte di liane c'è un totem di pietra con la faccia di dinosauro. Gli occhi si illuminano: «Rispondete o il ponte resta arrotolato!»",
+      enigma:{domanda:"Quale mese ha ventotto giorni?", risposta:"Tutti i mesi", indizi:["Pensate bene: ventotto giorni... almeno","Gennaio ne ha 31, quindi ne ha anche 28?","Nessun mese ne ha meno di 28"]},
+      pianoB:"Trippi dà una testata al totem e il ponte si srotola con un tonfo."},
+    {tipo:"sfida", in:"CG", titolo:"Gli pterodattili ladri",
+      leggi:"Uno stormo di pterodattili piccoli e dispettosi si lancia sugli zaini: «Squaaak! Rubiamo! Rubiamo tutto!»",
+      avversari:[{nome:"Pterino Furbetto", grinta:2, diff:8, buffo:"Si spaventa se qualcuno apre un ombrello"},{nome:"Pterona Capobanda", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno le offre un oggetto luccicante"}],
+      pianoB:"Una pioggia di popcorn dal vulcano distrae gli pterodattili, che si mettono a mangiare."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il vulcano ha il singhiozzo",
+      leggi:"Arrivati vicino al vulcano gli eroi scoprono il segreto: il vulcano non è arrabbiato, ha solo il singhiozzo! Se smette, non ci sarà nessuna eruzione.",
+      succede:"Come si fa passare il singhiozzo a un vulcano? Spaventandolo, facendolo bere, trattenendo il fiato...",
+      prove:[{cosa:"Spaventare il vulcano con un BUUUH gigante", car:"Fantasia", diff:12},{cosa:"Portargli un secchio d'acqua enorme", car:"Forza", diff:12}],
+      pianoB:"Il T-Rex Rex urla così forte che il vulcano si spaventa e il singhiozzo passa (ma Rex non lo sa ancora)."},
+    {tipo:"boss", in:"LCG", titolo:"T-Rex Rex",
+      leggi:"Un tirannosauro alto come un gatto, ma con l'aria più cattiva del mondo, sbarra la strada: «Io sono il RE dell'isola! Nessuno salva i dinosauri senza il mio permesso! ROAAAR!» (Il ruggito è piccolissimo.)",
+      avversari:[{nome:"T-Rex Rex", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli dice quanto è terrificante (adora i complimenti)", boss:true}],
+      succede:"Se vincono parlando, Rex accetta di diventare il Generale della Salvezza e guida i dinosauri.",
+      pianoB:"Rex prova ad abbracciarsi le braccine per la rabbia, non ci arriva, inciampa e si arrende."},
+    {tipo:"festa", in:"LCG", titolo:"La festa del popcorn",
+      leggi:"Il vulcano fa solo un'ultima nuvoletta di popcorn caldi e salati: perfetti per una festa sulla spiaggia. I dinosauri ballano e Rex fa il DJ.",
+      succede:"Ogni eroe sceglie quale dinosauro nano vorrebbe come animale. Medaglie e stelline!",
+      tesoro:"Uovo di Dinosauro Nano (raro): si schiude alla prossima avventura e diventa un compagno (scegliete il dinosauro!)"},
+  ]
+},
+{
+  id:"sogno", titolo:"Il Sogno della Principessa Dormiglione", luogo:"Mondo dei sogni", eta:"8+", icona:"🌙",
+  trama:"La principessa Dormiglione dorme da sette giorni e non si sveglia: è rimasta intrappolata in un sogno. Gli eroi bevono la tisana del sonno ed entrano nel suo sogno per riportarla indietro.",
+  cattivo:"L'Incubo Brontolino",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"La principessa che russa",
+      leggi:"Nella stanza della principessa tutti camminano in punta di piedi. La principessa russa fortissimo, e nel sonno sussurra: «Aiuto... il labirinto... non trovo l'uscita...»",
+      succede:"Il medico di corte dà agli eroi una tisana alla camomilla magica: chi la beve si addormenta ed entra nel sogno della principessa.",
+      prove:[{cosa:"Addormentarsi davvero (con tutto questo russare!)", car:"Forza", diff:8},{cosa:"Capire le parole della principessa", car:"Furbizia", diff:12}],
+      pianoB:"Il medico canta una ninna nanna così noiosa che tutti crollano addormentati."},
+    {tipo:"esplorazione", in:"CG", titolo:"Il paese dei sogni",
+      leggi:"Nel sogno i pesci volano, le case sono di cuscini e un elefante rosa fa il bagno in una tazza di tè. Niente segue le regole normali.",
+      prove:[{cosa:"Usare la logica dei sogni per orientarsi", car:"Fantasia", diff:12},{cosa:"Nuotare nell'aria come i pesci", car:"Forza", diff:8}],
+      pianoB:"L'elefante rosa offre un passaggio sulla sua proboscide."},
+    {tipo:"enigma", in:"LCG", titolo:"Il gufo della notte",
+      leggi:"Su un ramo d'argento c'è un gufo con il pigiama: «Hoo hoo! Chi vuole entrare nel labirinto della principessa deve rispondere...»",
+      enigma:{domanda:"Si rompe appena lo nomini. Cosa è?", risposta:"Il silenzio", indizi:["Nella stanza della principessa tutti cercano di non romperlo","C'è quando nessuno parla","Se dici una parola, sparisce"]},
+      pianoB:"Il gufo si addormenta (in un sogno, sì!) e il passaggio resta libero."},
+    {tipo:"sfida", in:"CG", titolo:"Le pecore contate",
+      leggi:"All'ingresso del labirinto ci sono le pecore che si contano per dormire, ma sono arrabbiate: «Basta contarci! Siamo stanche di saltare lo steccato!»",
+      avversari:[{nome:"Pecora Numero 1", grinta:2, diff:8, buffo:"Si addormenta se qualcuno conta fino a tre"},{nome:"Pecora Numero 1000", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno le promette che non la conterà mai più"}],
+      pianoB:"Le pecore si mettono a contare gli eroi e si addormentano a vicenda."},
+    {tipo:"sfidaPazza", in:"G", titolo:"Il labirinto dei sogni buffi",
+      leggi:"Nel labirinto le pareti cambiano forma in base a quello che si immagina. Per trovare la strada bisogna immaginare la cosa più buffa possibile!",
+      succede:"Ogni eroe descrive al tavolo il sogno più buffo che riesce a inventare, poi tira d20 + Fantasia contro 12. Se fa ridere tutti, +5.",
+      pianoB:"La principessa, sentendo le risate da lontano, chiama gli eroi e il labirinto si apre verso di lei."},
+    {tipo:"boss", in:"LCG", titolo:"L'Incubo Brontolino",
+      leggi:"Al centro del labirinto c'è una nuvola nera con gli occhi gialli e le sopracciglia aggrottate, che tiene la principessa in una bolla: «Questo sogno è mio! Nessuno si sveglia finché non lo dico io!»",
+      avversari:[{nome:"Incubo Brontolino", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno racconta un ricordo felice", boss:true}],
+      succede:"Se vincono con i ricordi felici, l'incubo diventa una nuvoletta bianca e soffice che chiede solo una coccola.",
+      pianoB:"Gli eroi fanno tutti insieme una risata fortissima: gli incubi odiano le risate e Brontolino si sgonfia."},
+    {tipo:"festa", in:"LCG", titolo:"Il risveglio",
+      leggi:"La principessa apre gli occhi, sbadiglia e dice: «Che sogno strano! C'eravate anche voi!» Tutto il castello festeggia con una colazione a letto gigante.",
+      succede:"Ogni eroe racconta un sogno che ha fatto davvero. Medaglie e stelline!",
+      tesoro:"Cuscino dei Sogni (raro): dormendoci sopra si può fare una domanda al master, che risponde con un sogno-indizio"},
+  ]
+},
+{
+  id:"miniera", titolo:"La Miniera dei Nani Golosi", luogo:"Miniera", eta:"8+", icona:"⛏️",
+  trama:"I nani della Miniera di Cioccolato hanno smesso di scavare perché qualcuno si mangia tutto il cioccolato appena estratto. Senza cioccolato, la festa d'inverno è rovinata.",
+  cattivo:"Il Verme Cioccolatone",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"La miniera ferma",
+      leggi:"All'ingresso della miniera i nani sono seduti con le picconi in mano e la barba sporca di cioccolato... ma non hanno niente. Il capo nano, Gorgonzolo, sbuffa: «Ogni notte spariscono i blocchi di cioccolato! E nessuno sa chi è!»",
+      succede:"I nani chiedono agli eroi di scendere nei tunnel più profondi, dove si sentono strani rumori di masticazione.",
+      prove:[{cosa:"Convincere i nani a farvi da guida", car:"Fantasia", diff:12},{cosa:"Indossare l'elmetto con la luce (è troppo piccolo!)", car:"Furbizia", diff:8}],
+      pianoB:"Il nano più giovane, Pistacchio, si offre volontario: ha sempre voluto un'avventura."},
+    {tipo:"esplorazione", in:"CG", titolo:"I tunnel di cioccolato",
+      leggi:"I tunnel hanno pareti di cioccolato al latte, fondente e bianco. Ci sono carrelli da miniera che vanno da soli e un fiume di cioccolata calda.",
+      prove:[{cosa:"Guidare un carrello impazzito", car:"Forza", diff:12},{cosa:"Resistere alla tentazione di leccare le pareti", car:"Forza", diff:8}],
+      pianoB:"Un carrello parte da solo con tutti sopra e si ferma proprio dove serve."},
+    {tipo:"enigma", in:"LCG", titolo:"La porta dei nani",
+      leggi:"Una porta di pietra con delle rune nane si illumina: «Solo chi è degno di un nano può passare. Rispondi!»",
+      enigma:{domanda:"Più asciuga e più si bagna. Cosa è?", risposta:"L'asciugamano", indizi:["Lo usate dopo la doccia","È morbido","Si appende in bagno"]},
+      pianoB:"Pistacchio bussa tre volte con il piccone e dice la parola segreta dei nani: «Cioccolato!» La porta si apre."},
+    {tipo:"sfida", in:"CG", titolo:"I pipistrelli golosi",
+      leggi:"Nel tunnel profondo pipistrelli con il bavaglino e la bocca sporca di cioccolato svolazzano: «Il capo dice che il cioccolato è nostro! Squiiit!»",
+      avversari:[{nome:"Pipistrello Bavaglino", grinta:2, diff:8, buffo:"Si ferma se gli date una caramella"},{nome:"Pipistrella Golosa", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno le dice che ha la bocca sporca"}],
+      pianoB:"Il mal di pancia da troppo cioccolato fa cadere i pipistrelli addormentati."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Le uova del verme",
+      leggi:"In una caverna ci sono decine di piccoli vermi appena nati che piangono di fame. Il ladro di cioccolato stava sfamando i suoi cuccioli!",
+      succede:"Gli eroi devono decidere: bisogna trovare un modo perché nani e vermi possano vivere insieme.",
+      prove:[{cosa:"Trovare un'idea che vada bene per tutti", car:"Furbizia", diff:12},{cosa:"Calmare i vermetti affamati", car:"Fantasia", diff:8}],
+      pianoB:"Pistacchio si commuove e regala ai vermetti la sua merenda."},
+    {tipo:"boss", in:"LCG", titolo:"Il Verme Cioccolatone",
+      leggi:"Un verme enorme, marrone e lucido come una barretta di cioccolato, esce dalla parete: «Il cioccolato serve ai miei piccoli! Non vi lascerò prenderlo!»",
+      avversari:[{nome:"Verme Cioccolatone", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno promette di aiutare i suoi cuccioli", boss:true}],
+      succede:"Se vincono con le parole, il verme accetta un patto: scaverà nuovi tunnel per i nani in cambio di cioccolato per i suoi cuccioli.",
+      pianoB:"Il verme si scioglie un po' vicino al fiume di cioccolata calda e diventa troppo morbido per combattere."},
+    {tipo:"festa", in:"LCG", titolo:"La festa d'inverno",
+      leggi:"La miniera riparte più veloce di prima, grazie ai tunnel scavati dal verme. Alla festa d'inverno c'è una fontana di cioccolato per nani, vermi ed eroi.",
+      succede:"Ogni eroe inventa il suo dolce al cioccolato. Medaglie e stelline!",
+      tesoro:"Piccone di Pistacchio (non comune): +2 a una prova per scavare, rompere o aprirsi un passaggio"},
+  ]
+},
+{
+  id:"concerto", titolo:"Il Concerto degli Animali Stonati", luogo:"Bosco della musica", eta:"8+", icona:"🎺",
+  trama:"Gli animali del bosco preparano il grande concerto di primavera, ma qualcuno ha rubato tutte le note: gli uccelli fanno solo pernacchie e i grilli fanno 'boing'.",
+  cattivo:"Il Silenzio Silenzioso, un fantasma che odia la musica",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il bosco stonato",
+      leggi:"Nel bosco un merlo apre il becco per cantare e fa: «Prrrrt!» Tutti gli animali sono disperati. Il direttore d'orchestra, un tasso con la bacchetta, piange: «Il concerto è stasera! E qualcuno ha rubato tutte le note!»",
+      succede:"Le note rubate hanno lasciato una scia di piccoli simboli musicali per terra, che portano verso la Collina Muta.",
+      prove:[{cosa:"Seguire la scia di note", car:"Furbizia", diff:8},{cosa:"Calmare il tasso disperato", car:"Fantasia", diff:12}],
+      pianoB:"Un grillo, con l'unica nota rimasta, fa 'do' e indica la strada saltando."},
+    {tipo:"esplorazione", in:"CG", titolo:"Gli strumenti del bosco",
+      leggi:"Nel bosco ogni cosa è uno strumento: tronchi cavi come tamburi, canne come flauti, foglie che fanno da trombette. Ma senza note non suonano.",
+      succede:"Ogni nota ritrovata lungo la strada fa tornare a suonare uno strumento.",
+      prove:[{cosa:"Ritrovare le note nascoste sotto i funghi", car:"Furbizia", diff:12},{cosa:"Suonare il tamburo-tronco più forte di tutti", car:"Forza", diff:8}],
+      pianoB:"Una talpa sbuca da terra con le note che aveva trovato per sbaglio."},
+    {tipo:"enigma", in:"LCG", titolo:"Il ponte delle note",
+      leggi:"Davanti alla Collina Muta c'è un ponte fatto di tasti. Un cartello dice: «Il ponte appare solo per chi risponde senza fare rumore...»",
+      enigma:{domanda:"Si apre e si chiude ma non è una porta, e ti ripara quando piove. Cosa è?", risposta:"L'ombrello", indizi:["Si porta in mano","Quando c'è il sole resta chiuso","Ha le stecche e la stoffa"]},
+      pianoB:"Gli eroi saltano sui tasti a caso e per fortuna suonano proprio la melodia giusta."},
+    {tipo:"sfida", in:"CG", titolo:"Le ombre zittite",
+      leggi:"Ombre grigie con il dito sulla bocca escono dai cespugli: «Ssssh! Ssssh! Il silenzio è d'oro!»",
+      avversari:[{nome:"Ombra Ssssh", grinta:2, diff:8, buffo:"Svanisce se qualcuno batte le mani forte"},{nome:"Ombra Tappatrice", grinta:4, diff:12, buffo:"Perde 2 Grinta per ogni canzone cantata dal tavolo"}],
+      pianoB:"Il grillo fa la sua nota fortissima e le ombre scappano tappandosi le orecchie."},
+    {tipo:"sfidaPazza", in:"G", titolo:"L'orchestra degli eroi",
+      leggi:"Per attirare il fantasma bisogna fare un concerto. Gli eroi diventano un'orchestra!",
+      succede:"Ogni eroe sceglie uno strumento e lo suona con la bocca al tavolo, tutti insieme per 10 secondi. Poi tirano d20 + Fantasia contro 12. Se è un baccano bellissimo, +5 a tutti.",
+      pianoB:"Il concerto è così brutto che il fantasma arriva lo stesso per lamentarsi."},
+    {tipo:"boss", in:"LCG", titolo:"Il Silenzio Silenzioso",
+      leggi:"Un fantasma bianco e leggerissimo, con un sacco pieno di note che si agitano, sussurra: «La musica è troppo rumorosa... nel mio bosco voglio solo silenzio... per sempre...»",
+      avversari:[{nome:"Silenzio Silenzioso", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno canticchia una ninna nanna dolce (gli piacciono le canzoni piano)", boss:true}],
+      succede:"Se vincono cantando piano, il fantasma scopre che la musica può essere anche dolce e silenziosa. Diventa il maestro delle ninne nanne.",
+      pianoB:"Il sacco si rompe, le note volano via festose e tornano ognuna al suo animale."},
+    {tipo:"festa", in:"LCG", titolo:"Il concerto di primavera",
+      leggi:"Il concerto è il più bello di sempre: gli uccelli cantano, i grilli suonano, e alla fine c'è una ninna nanna diretta dal fantasma che fa addormentare tutto il pubblico (felice).",
+      succede:"Ogni eroe canta una nota. Medaglie e stelline!",
+      tesoro:"Nota d'Oro (rara): una volta per partita una canzone degli eroi calma qualsiasi creatura per un turno"},
+  ]
+},
+{
+  id:"barbagrigia", titolo:"Il Tesoro del Capitano Barbagrigia", luogo:"Caccia al tesoro", eta:"8+", icona:"🗺️",
+  trama:"In soffitta gli eroi trovano una mappa del tesoro del leggendario capitano Barbagrigia. Il tesoro è nascosto su un'isola e altri pirati lo stanno cercando.",
+  cattivo:"La Capitana Ciabatta e la sua ciurma",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"La mappa in soffitta",
+      leggi:"In un baule polveroso c'è una mappa con una grande X rossa e una scritta: «Al più coraggioso, il mio tesoro. Firmato: Capitano Barbagrigia». Dalla finestra un pappagallo spione vola via urlando: «Mappa trovata! Mappa trovata!»",
+      succede:"Gli eroi noleggiano una barchetta al porto. La Capitana Ciabatta ora sa della mappa.",
+      prove:[{cosa:"Decifrare la mappa scolorita", car:"Furbizia", diff:12},{cosa:"Convincere il vecchio marinaio a prestare la barca", car:"Fantasia", diff:8}],
+      pianoB:"Il vecchio marinaio era il mozzo di Barbagrigia e regala la barca, commosso."},
+    {tipo:"esplorazione", in:"CG", titolo:"L'isola del teschio sorridente",
+      leggi:"L'isola ha una roccia a forma di teschio che sorride. Ci sono palme che fanno il solletico, sabbie che cantano e granchi che seguono gli eroi in fila indiana.",
+      prove:[{cosa:"Contare i passi della mappa senza sbagliare", car:"Furbizia", diff:12},{cosa:"Attraversare la sabbia che canta senza mettersi a ballare", car:"Forza", diff:8}],
+      pianoB:"I granchi in fila conoscono la strada e la percorrono davanti agli eroi."},
+    {tipo:"enigma", in:"LCG", titolo:"La porta del teschio",
+      leggi:"Nella bocca del teschio c'è una porta di legno con un messaggio di Barbagrigia: «Se sei arrivato fin qui, rispondi e il mio tesoro sarà più vicino».",
+      enigma:{domanda:"È tuo, ma gli altri lo usano più di te. Cosa è?", risposta:"Il tuo nome", indizi:["Te l'hanno dato quando sei nato","I tuoi amici lo dicono per chiamarti","Lo scrivi sui quaderni"]},
+      pianoB:"Gli eroi dicono tutti il proprio nome per presentarsi alla porta... ed è proprio la risposta: si apre!"},
+    {tipo:"sfida", in:"CG", titolo:"La ciurma della Capitana Ciabatta",
+      leggi:"Dalla giungla escono pirati con le ciabatte e le bandane: «All'arrembaggio! Il tesoro è della Capitana!»",
+      avversari:[{nome:"Pirata Ciabattone", grinta:2, diff:8, buffo:"Perde la ciabatta con un 1-2 al d6 e deve saltellare"},{nome:"Pirata Unghia Lunga", grinta:2, diff:8, buffo:"Si arrende se qualcuno gli presta una limetta"},{nome:"Nostromo Calzino", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno gli chiede di lavarsi i piedi"}],
+      pianoB:"I pirati vedono un granchio e scappano: hanno tutti paura dei pizzicotti alle dita dei piedi."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il tesoro è... una lettera",
+      leggi:"Nella caverna c'è un forziere. Dentro non c'è oro: c'è una lettera di Barbagrigia. «Il vero tesoro è sotto il sasso dove vi siete fermati a ridere insieme.»",
+      succede:"Gli eroi devono ricordare dove hanno riso di più durante l'avventura (il master fa ricordare un momento reale della partita!).",
+      prove:[{cosa:"Ricordare il momento giusto", car:"Furbizia", diff:8}],
+      pianoB:"Il pappagallo spione, che era lì, ripete la risata e indica il sasso."},
+    {tipo:"boss", in:"LCG", titolo:"La Capitana Ciabatta",
+      leggi:"Una pirata con un cappello enorme e una ciabatta d'oro al posto della spada sbarra la strada: «Quel tesoro è mio! Lo cerco da quando avevo la vostra età!»",
+      avversari:[{nome:"Capitana Ciabatta", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno le propone di dividere il tesoro", boss:true}],
+      succede:"Se vincono con le parole, la Capitana accetta di dividere il tesoro e diventa amica degli eroi.",
+      pianoB:"La ciabatta d'oro le scivola via e vola in mare: la Capitana si tuffa a riprenderla e si arrende bagnata fradicia."},
+    {tipo:"festa", in:"LCG", titolo:"Il vero tesoro",
+      leggi:"Sotto il sasso c'è un baule pieno di monete d'oro di cioccolato, una bussola magica e una foto di Barbagrigia con la sua ciurma che ride. Tutti festeggiano sulla spiaggia.",
+      succede:"Ogni eroe dice qual è il suo vero tesoro. Medaglie e stelline!",
+      tesoro:"Bussola di Barbagrigia (magica): indica sempre la cosa che il possessore desidera di più (+3 una volta per partita per trovare qualcosa)"},
+  ]
+},
+{
+  id:"goblin", titolo:"Il Re dei Goblin vuole un Amico", luogo:"Caverna dei goblin", eta:"8+", icona:"👺",
+  trama:"Il Re dei Goblin ha rapito il cuoco del villaggio perché vuole una festa di compleanno. I goblin sono tanti e dispettosi: ci sarà da menare le mani!",
+  cattivo:"Re Gnaulo dei Goblin",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il cuoco rapito",
+      leggi:"La taverna è sottosopra: piatti rotti, pentole rovesciate e un biglietto scritto malissimo: «CUOGO RAPIDO. FIRMATO: RE GNAULO. NON VENITE A PRENDERLO. ANZI SÌ.»",
+      succede:"Il villaggio offre agli eroi un premio per riportare il cuoco. Le impronte dei goblin portano dritte alla caverna.",
+      prove:[{cosa:"Leggere il biglietto pieno di errori", car:"Furbizia", diff:8},{cosa:"Seguire le impronte tra i rovi", car:"Forza", diff:12}],
+      pianoB:"Un goblin ritardatario passa di lì correndo con un mestolo rubato: basta seguirlo."},
+    {tipo:"sfida", in:"CG", titolo:"L'imboscata",
+      leggi:"Sulla strada spuntano goblin dai cespugli con fionde caricate a fagioli: «Fermi lì! Pedaggio! Dateci le vostre caramelle!»",
+      avversari:[{nome:"Goblin Fionda", grinta:2, diff:8, buffo:"Finisce i fagioli dopo due turni"},{nome:"Goblin Fionda bis", grinta:2, diff:8, buffo:"Si mangia i fagioli invece di lanciarli"},{nome:"Goblin Capo Pattuglia", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno lo chiama 'generale'"}],
+      pianoB:"I goblin litigano su chi deve stare davanti e se le danno da soli."},
+    {tipo:"enigma", in:"LCG", titolo:"La porta della caverna",
+      leggi:"L'ingresso della caverna è chiuso da una porta con una faccia di goblin che fa le linguacce: «Indovinate! Se sbagliate vi faccio una pernacchia!»",
+      enigma:{domanda:"Ho un collo ma non ho la testa, ho la pancia ma non mangio. Cosa sono?", risposta:"La bottiglia", indizi:["Mi riempite d'acqua o di succo","Ho il tappo","Si può mettere un messaggio dentro di me e buttarmi in mare"]},
+      pianoB:"La porta fa una pernacchia così forte che si apre da sola."},
+    {tipo:"sfida", in:"CG", titolo:"Le guardie del trono",
+      leggi:"Davanti alla sala del trono due goblin enormi (per essere goblin) con armature fatte di pentole: «Nessuno disturba il Re mentre si prova i cappellini!»",
+      avversari:[{nome:"Goblin Pentolone", grinta:4, diff:12, buffo:"Fa DONG quando lo colpisci e resta stordito un turno con un 6 al d6"},{nome:"Goblin Coperchio", grinta:4, diff:12, buffo:"Si arrende se qualcuno gli dice che è un bel goblin"}],
+      pianoB:"Il Re urla «Venite tutti a vedere il mio cappello nuovo!» e le guardie corrono via."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il cuoco sta benissimo",
+      leggi:"Nella cucina dei goblin il cuoco è tranquillo e sta cucinando una torta enorme. Sorride: «Mi trattano come un re! Ma il loro re è tanto solo... non ha mai avuto una festa.»",
+      succede:"Il cuoco propone agli eroi di organizzare la festa per il Re invece di combattere. Ma il Re è permaloso!",
+      prove:[{cosa:"Aiutare il cuoco a finire la torta", car:"Furbizia", diff:8},{cosa:"Decorare la sala con quello che c'è", car:"Fantasia", diff:12}],
+      pianoB:"I goblin più piccoli si uniscono ai preparativi entusiasti."},
+    {tipo:"boss", in:"LCG", titolo:"Re Gnaulo dei Goblin",
+      leggi:"Su un trono fatto di scarpe spaiate c'è un goblin verde con una corona di latta e la faccia imbronciata: «Chi osa entrare nel mio regno?! Nessuno è mai venuto alla mia festa... e allora nessuno avrà più feste!»",
+      avversari:[{nome:"Re Gnaulo", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli canta 'Tanti auguri' o gli fa un regalo inventato", boss:true},{nome:"Goblin Giullare", grinta:2, diff:8, buffo:"Fa ridere il Re: finché c'è lui, il Re recupera 1 Grinta per turno"}],
+      succede:"Se vincono con la festa, il Re piange di gioia e libera il cuoco. Se vincono menando, il Re si arrende e chiede almeno una fetta di torta.",
+      pianoB:"La torta arriva dalla cucina con le candeline accese: il Re rimane a bocca aperta e si dimentica di combattere."},
+    {tipo:"festa", in:"LCG", titolo:"Il primo compleanno del Re",
+      leggi:"Goblin, cuoco ed eroi festeggiano il primo compleanno di Re Gnaulo. Il Re promette di non rapire più nessuno: d'ora in poi manderà gli inviti (scritti malissimo).",
+      succede:"Ogni eroe fa un regalo inventato al Re. Medaglie e stelline!",
+      tesoro:"Corona di Latta di Re Gnaulo (rara): i goblin e le creature piccole e dispettose trattano il possessore come un capo (+2 per parlare con loro)"},
+  ]
+},
+{
+  id:"orologio", titolo:"La Torre dell'Orologio Impazzito", luogo:"Città dell'orologio", eta:"8+", icona:"🕰️",
+  trama:"L'orologio della torre è impazzito: il tempo in città va avanti e indietro. La gente invecchia e ringiovanisce in un attimo, e il gatto del sindaco è diventato un gattino e poi un leone.",
+  cattivo:"Tic-Tac, il folletto degli ingranaggi",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il tempo matto",
+      leggi:"In piazza una signora diventa una bambina, poi una nonna, poi di nuovo signora. L'orologio della torre suona tredici, poi due, poi quaranta. Il sindaco, che ora ha sei anni, piagnucola: «Aiutatemi! Domani ho una riunione importante!»",
+      succede:"L'orologiaio della città dice che bisogna salire in cima alla torre e rimettere a posto l'ingranaggio centrale.",
+      prove:[{cosa:"Attraversare la piazza senza essere colpiti da un'onda di tempo", car:"Furbizia", diff:12},{cosa:"Consolare il sindaco bambino", car:"Fantasia", diff:8}],
+      pianoB:"Un'onda di tempo trasforma per un attimo gli eroi in bambini piccoli: corrono così veloce che arrivano subito alla torre."},
+    {tipo:"esplorazione", in:"CG", titolo:"Le scale degli ingranaggi",
+      leggi:"Dentro la torre gli ingranaggi girano velocissimi, le lancette passano come pale e i pendoli oscillano come altalene.",
+      prove:[{cosa:"Saltare da un ingranaggio all'altro", car:"Forza", diff:12},{cosa:"Calcolare il momento giusto per passare", car:"Furbizia", diff:12}],
+      pianoB:"Un pendolo gentile li prende a bordo e li porta su come un'altalena."},
+    {tipo:"enigma", in:"LCG", titolo:"Il cucù sapiente",
+      leggi:"Un cucù esce dal suo sportellino: «Cucù! Solo chi risponde può salire più su! Cucù!»",
+      enigma:{domanda:"Ho le lancette ma non pesco, ho la faccia ma non ho la bocca, e faccio tic tac. Cosa sono?", risposta:"L'orologio", indizi:["Mi trovate in questa torre","Dico che ore sono","Ho i numeri da 1 a 12"]},
+      pianoB:"Il cucù si incastra nello sportellino e gli eroi passano mentre lui si dimena."},
+    {tipo:"sfida", in:"CG", titolo:"Le molle ribelli",
+      leggi:"Molle e bulloni prendono vita e saltano verso gli eroi: «Boing! Il folletto ci ha liberati! Niente più lavoro!»",
+      avversari:[{nome:"Molla Saltellante", grinta:2, diff:8, buffo:"Rimbalza via fuori dalla scena con un 1 al d6"},{nome:"Bullone Brontolone", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno gli promette una goccia d'olio"}],
+      pianoB:"Gli eroi lanciano una manciata di olio e le molle scivolano giù dalle scale."},
+    {tipo:"sfidaPazza", in:"G", titolo:"La sfida del tempo",
+      leggi:"Una stanza è piena di clessidre. Una scritta dice: «Fate qualcosa di incredibile in 10 secondi!»",
+      succede:"Ogni eroe ha 10 secondi veri (il master conta!) per fare una cosa sfidante al tavolo: dire 5 animali, fare 5 smorfie, nominare 5 colori. Poi tira d20 + Furbizia contro 12. Se ci riesce davvero, +5.",
+      pianoB:"Le clessidre si girano da sole e regalano un secondo tentativo."},
+    {tipo:"boss", in:"LCG", titolo:"Tic-Tac, il folletto degli ingranaggi",
+      leggi:"Sull'ingranaggio centrale c'è un folletto con un orologio al posto della pancia che gira le lancette con le mani: «Il tempo è un gioco! Avanti, indietro, avanti, indietro! Che divertimento!»",
+      avversari:[{nome:"Tic-Tac", grinta:8, diff:12, buffo:"Perde 2 Grinta ogni volta che qualcuno gli dice che ore sono davvero", boss:true}],
+      succede:"Se vincono con le parole, Tic-Tac ammette che si annoiava a fare sempre la stessa cosa. Diventa l'aiutante dell'orologiaio, che gli farà aggiustare un orologio diverso ogni giorno.",
+      pianoB:"Tic-Tac gira troppo le lancette e diventa un neonato che fa solo 'tic'. L'orologiaio lo prende in braccio."},
+    {tipo:"festa", in:"LCG", titolo:"Mezzogiorno in punto",
+      leggi:"L'orologio suona mezzogiorno e tutto torna normale. Il sindaco ha di nuovo la sua età (e la barba), e il gatto è tornato gatto, ma ruggisce ancora un pochino.",
+      succede:"Ogni eroe dice in quale epoca vorrebbe viaggiare. Medaglie e stelline!",
+      tesoro:"Clessidra di Tic-Tac (leggendaria se fine di un arco, altrimenti magica): una volta per partita si ferma il tempo per un turno"},
+  ]
+},
+{
+  id:"luna", titolo:"La Luna Caduta nel Pozzo", luogo:"Notte", eta:"8+", icona:"🌕",
+  trama:"Una notte la Luna, mentre si specchiava, è scivolata nel pozzo del villaggio. Senza la Luna i lupi non sanno quando ululare, le maree sono ferme e i sogni non arrivano più.",
+  cattivo:"Nessuno: solo una lunga notte da superare (e un Gufo Geloso)",
+  scene:[
+    {tipo:"gancio", in:"LCG", titolo:"Il cielo senza luna",
+      leggi:"È notte e il cielo è nerissimo. Dal pozzo del villaggio esce una luce argentata e una voce che piange: «Aiuto! Sono la Luna! Mi sono sporta troppo per guardarmi nell'acqua e sono caduta!»",
+      succede:"La Luna è troppo grande per essere tirata su con il secchio. Servono una corda lunghissima, le stelle e qualcuno che sappia arrampicarsi in cielo.",
+      prove:[{cosa:"Calarsi nel pozzo per consolare la Luna", car:"Forza", diff:12},{cosa:"Capire cosa serve per riportarla su", car:"Furbizia", diff:8}],
+      pianoB:"La Luna stessa spiega cosa serve, tra un singhiozzo e l'altro."},
+    {tipo:"esplorazione", in:"CG", titolo:"La corda di ragnatela",
+      leggi:"La ragna tessitrice del bosco può fare una corda lunga fino al cielo, ma vuole in cambio tre cose: un sorriso, una canzone e una barzelletta.",
+      prove:[{cosa:"Raccontare la barzelletta più bella", car:"Fantasia", diff:12},{cosa:"Aiutare la ragna a tessere per tutta la notte", car:"Forza", diff:8}],
+      pianoB:"La ragna ride per una faccia buffa e regala la corda gratis."},
+    {tipo:"enigma", in:"LCG", titolo:"Le stelle confuse",
+      leggi:"In cielo le stelle sono tutte in disordine e non trovano più il loro posto. La stella più vecchia dice: «Rispondi e noi ti aiuteremo a tirare la corda!»",
+      enigma:{domanda:"Ho mille aghi ma non cucio, sto sempre verde anche d'inverno e a Natale mi fate bello. Cosa sono?", risposta:"Il pino (l'albero di Natale)", indizi:["Sono un albero","Le mie foglie sono pungenti","Mi addobbate con le palline"]},
+      pianoB:"Le stelle fanno a gara per aiutare e il problema si risolve da solo."},
+    {tipo:"sfida", in:"CG", titolo:"I pipistrelli del buio",
+      leggi:"I pipistrelli sono felicissimi senza la Luna: «Notte nera per sempre! Nessuno tira su la Luna!» Cercano di tagliare la corda con i denti.",
+      avversari:[{nome:"Pipistrello Notte Nera", grinta:2, diff:8, buffo:"Si spaventa se qualcuno accende una luce"},{nome:"Pipistrellone Buio Pesto", grinta:4, diff:12, buffo:"Perde 2 Grinta se qualcuno gli spiega che senza Luna non ci sono neanche i sogni"}],
+      pianoB:"Le lucciole arrivano in massa e i pipistrelli scappano abbagliati."},
+    {tipo:"colpoDiScena", in:"G", titolo:"Il Gufo Geloso",
+      leggi:"Mentre tirano la corda, un gufo grande con gli occhi gialli si posa sul pozzo: «Senza la Luna i miei occhi sono i più luminosi della notte! Non la lascerò risalire!»",
+      succede:"Il gufo non è cattivo: è sempre stato messo in ombra dalla Luna e vuole essere notato.",
+      prove:[{cosa:"Fare un complimento sincero agli occhi del gufo", car:"Fantasia", diff:12},{cosa:"Continuare a tirare la corda nonostante il gufo", car:"Forza", diff:12}],
+      pianoB:"La Luna promette al gufo di illuminarlo sempre per primo: il gufo si commuove e aiuta a tirare."},
+    {tipo:"boss", in:"LCG", titolo:"La grande tirata",
+      leggi:"Ora bisogna tirare su la Luna, tutti insieme! È pesantissima, la corda scricchiola e la notte sta per finire. La Luna grida: «Forza amici! Ce la potete fare!»",
+      avversari:[{nome:"La Luna Pesantissima", grinta:8, diff:12, buffo:"Ogni eroe che tira mentre il tavolo fa 'oh-issa!' toglie 1 Grinta in più", boss:true}],
+      succede:"Non è un vero nemico: la Grinta rappresenta la fatica. Ogni successo la fa salire un po'. Quando arriva a zero, la Luna torna in cielo.",
+      pianoB:"Tutti gli animali del bosco arrivano ad aiutare: anche i pipistrelli, che in fondo sentivano la mancanza dei sogni."},
+    {tipo:"festa", in:"LCG", titolo:"La notte più bella",
+      leggi:"La Luna torna in cielo più luminosa che mai e fa un inchino agli eroi. I lupi ululano felici, le maree ricominciano a ballare, e quella notte tutti fanno sogni bellissimi.",
+      succede:"Ogni eroe esprime un desiderio alla Luna. Medaglie e stelline!",
+      tesoro:"Raggio di Luna in Bottiglia (magico): una volta per partita illumina il buio più nero e svela una cosa nascosta"},
+  ]
+},
+];
+const TIPI_SCENA = {gancio:'Gancio', esplorazione:'Esplorazione', enigma:'Enigma', sfida:'Scontro', sfidaPazza:'Sfida pazza', colpoDiScena:'Colpo di scena', boss:'Boss', festa:'Festa'};
+
+/* ===================== SALVATAGGI ===================== */
+const DB = (() => {
+  let d; try{ d = JSON.parse(localStorage.getItem('dd-data')) }catch(e){}
+  d = Object.assign({eroi:[], campagne:[], partita:null}, d || {});
+  return d;
+})();
+function save(){ try{ localStorage.setItem('dd-data', JSON.stringify(DB)) }catch(e){ toast('Memoria piena: non riesco a salvare') } }
+
+/* ===================== NAVIGAZIONE ===================== */
+// ogni schermata entra nella cronologia: il back del telefono e il tasto ← tornano sempre indietro
+let stack = [];
+function go(screen, args){ stack.push({screen, args:args || {}}); history.pushState({n:stack.length}, ''); render() }
+function back(){ if(chiudiSplash()) return; if(closeOv()) return; if(stack.length > 1) history.back(); else if(NATIVE && P.App) P.App.exitApp() }
+let skipPop = false;
+function goHome(){ const n = stack.length - 1; stack = [stack[0]]; if(n > 0){ skipPop = true; history.go(-n) } render() }
+window.addEventListener('popstate', () => { if(skipPop){ skipPop = false; return } if(closeOv(true)) { history.pushState({n:stack.length}, ''); return } if(stack.length > 1){ stack.pop(); render() } });
+if(NATIVE && P.App) P.App.addListener('backButton', () => back());
+function cur(){ return stack[stack.length - 1] }
+function topBar(title){ return `<div class="top"><span class="rib"></span><button class="back" data-a="back" aria-label="Indietro">←</button><h2>${esc(title)}</h2></div>` }
+const ROMANI = n => { let r = '', v = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; for(const [k, l] of v) while(n >= k){ r += l; n -= k } return r };
+
+let ov = null;
+function openOv(html){ closeOv(); ov = document.createElement('div'); ov.className = 'ov'; ov.innerHTML = `<div class="sheet">${html}</div>`; ov.addEventListener('click', e => { if(e.target === ov) closeOv() }); document.body.appendChild(ov) }
+function closeOv(){ if(!ov) return false; ov.remove(); ov = null; return true }
+function toast(t, ms){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2500) }
+
+/* ===================== SCHERMATE ===================== */
+const S = {};
+
+S.home = () => {
+  const p = DB.partita, nc = DB.campagne.length;
+  const voce = (n, nome, sc, pg) => `<button class="idx" data-a="go" data-s="${sc}"><span class="n">${n}.</span>${nome}<span class="dl"></span><span class="pg">${pg}</span></button>`;
+  return `<div class="cov">
+    <div class="ttl"><button class="ver ${UPD.remote ? 'new' : ''}" data-a="ver">v${VERSION} · ${UPD.remote ? 'Aggiorna alla v' + esc(UPD.remote) : 'Verifica aggiornamenti'}</button>
+      <h1>Draghetti <em>&amp;</em><br>Dadini</h1><p>Libro delle avventure del Master</p></div>
+    <div class="medal"><img src="assets/img/drago_d20.png" alt=""></div>
+    <div class="ipg"><span class="rib"></span>
+      <h2>Indice</h2><div class="orn" style="text-align:left">✦ ❧ ✦</div>
+      ${voce('I', 'Gli Eroi', 'eroi', DB.eroi.length === 1 ? '1 eroe' : DB.eroi.length + ' eroi')}
+      ${voce('II', 'Le Campagne', 'campagne', nc ? (nc === 1 ? '1 campagna' : nc + ' campagne') : 'nessuna')}
+      ${voce('III', 'Le Avventure', 'libreria', AVVENTURE.length + ' storie')}
+      ${voce('IV', 'Le Regole', 'regole', '2 minuti')}
+      ${voce('V', 'Le Opzioni', 'impostazioni', 'stampa, dati')}
+      ${p ? `<div class="orn">~ ❧ ~</div><button class="mark" data-a="go" data-s="master"><span class="s"></span><span><b>Segnalibro: ${esc(p.titolo)}</b><span class="mano">pagina ${p.scena + 1} di ${partitaScene().scene.length}</span></span><span class="goi">Riapri ›</span></button>` : ''}
+      ${p ? '' : `<div class="end"><span class="mano">Ogni avventura è un capitolo nuovo. Cosa scriviamo oggi?</span><img src="assets/img/drago_mappa.png" alt=""></div>`}
+    </div>
+    <button class="newb" data-a="nuova"><span class="seal">✒</span>Scrivi una nuova avventura</button>
+  </div>`;
+};
+
+// ---------- nuova partita ----------
+let NP = null;
+S.nuova = () => {
+  const camp = DB.campagne;
+  return topBar('Nuova partita') + `<div class="wrap">
+    <div class="card"><h3>Quanto dura?</h3><div class="chips">${Object.entries(DURATE).map(([k, d]) => `<button class="chip ${NP.durata === k ? 'on' : ''}" data-a="np" data-k="durata" data-v="${k}">${d.nome} · ${d.min}</button>`).join('')}</div>
+      <p class="muted">${esc(DURATE[NP.durata].desc)}</p></div>
+    <div class="card"><h3>Regole</h3><div class="chips">
+      <button class="chip ${NP.regole === 'base' ? 'on' : ''}" data-a="np" data-k="regole" data-v="base">Base</button>
+      <button class="chip ${NP.regole === 'avanzate' ? 'on' : ''}" data-a="np" data-k="regole" data-v="avanzate">Avanzate (D&D semplificato)</button></div></div>
+    <div class="card"><h3>Campagna</h3><div class="chips">
+      <button class="chip ${!NP.campagna ? 'on' : ''}" data-a="np" data-k="campagna" data-v="">Partita singola</button>
+      ${camp.map(c => `<button class="chip ${NP.campagna === c.id ? 'on' : ''}" data-a="np" data-k="campagna" data-v="${c.id}">${esc(c.nome)}</button>`).join('')}</div></div>
+    <div class="card"><h3>Chi gioca? (${NP.eroi.length})</h3>
+      <div class="chips">${DB.eroi.map(e => `<button class="chip ${NP.eroi.includes(e.id) ? 'on' : ''}" data-a="npEroe" data-id="${e.id}">${esc(e.nome)} · liv. ${livelloDa(e.medaglie)}</button>`).join('') || '<span class="muted">Nessun eroe ancora: creane uno!</span>'}</div>
+      <button class="btn" data-a="creaEroe">➕ Crea un eroe</button></div>
+    <button class="btn p" data-a="scegliAvv" ${NP.eroi.length < 1 ? 'disabled style="opacity:.5"' : ''}>Scegli l'avventura →</button>
+  </div>`;
+};
+
+S.scegli = () => topBar('Scegli l\'avventura') + `<div class="wrap">
+  <button class="btn o" data-a="sorpresa">🎁 Avventura a sorpresa</button>
+  ${AVVENTURE.map(a => `<div class="card"><h3>${a.icona} ${esc(a.titolo)}</h3><p>${esc(a.trama)}</p>
+    <span class="tag">${esc(a.luogo)}</span><span class="tag">${a.scene.filter(s => s.in.includes(NP.durata)).length} scene</span>
+    <button class="btn p" data-a="avvia" data-id="${a.id}">Gioca questa</button></div>`).join('')}
+  <p class="muted">Presto anche avventure nuove create con l'AI.</p>
+</div>`;
+
+// ---------- eroi ----------
+let NE = null; // eroe in creazione
+const DOMANDE = [
+  {k:'classe', q:'Chi sei?', tipo:'classe'},
+  {k:'creatura', q:'Che creatura sei?', ops:CREATURE},
+  {k:'nome', q:'Come ti chiami?', tipo:'testo', ph:'Più buffo è, meglio è'},
+  {k:'compagno', q:'Il tuo compagno animale o oggetto magico', ops:COMPAGNI},
+  {k:'urlo', q:'Il tuo urlo di battaglia', ops:URLI},
+  {k:'paura', q:'Una cosa che ti fa un po\' paura', ops:PAURE},
+  {k:'sogno', q:'Il tuo sogno in questa avventura', ops:SOGNI},
+  {k:'car', q:'In cosa sei bravissimo (+2), bravino (+1) e una frana (0)?', tipo:'car'},
+];
+S.eroi = () => topBar('Eroi') + `<div class="wrap">
+  <button class="btn p" data-a="creaEroe">➕ Nuovo eroe</button>
+  ${DB.eroi.map(e => { const l = livelloDa(e.medaglie); return `<div class="card" data-a="go" data-s="eroe" data-id="${e.id}"><h3>${esc(e.nome)}</h3>
+    <div class="muted">${esc(classe(e).nome)} · ${esc(e.creatura)} · Livello ${l} (${titoloDa(l)}) · ${e.medaglie} medaglie</div></div>` }).join('') || '<p class="muted">Ancora nessun eroe.</p>'}
+</div>`;
+const classe = e => CLASSI.find(c => c.id === e.classe) || CLASSI[0];
+const cuoriMax = e => 5 + [2,4,6,8,10].filter(l => livelloDa(e.medaglie) >= l).length;
+
+S.creaEroe = () => {
+  const i = NE.step, d = DOMANDE[i];
+  let body = '';
+  if(d.tipo === 'classe') body = CLASSI.map(c => `<button class="btn ${NE.classe === c.id ? 'p' : ''}" style="text-align:left;display:block" data-a="ne" data-k="classe" data-v="${c.id}"><b>${esc(c.nome)}</b><br><span style="font-size:13px;font-weight:400">${esc(c.car)} · ${esc(c.potere)}</span></button>`).join('');
+  else if(d.tipo === 'testo') body = `<input id="neTxt" value="${esc(NE[d.k] || '')}" placeholder="${esc(d.ph)}">`;
+  else if(d.tipo === 'car') body = ['Forza','Furbizia','Fantasia'].map(c => `<label>${c}</label><div class="chips">${[2,1,0].map(v => `<button class="chip ${NE.car[c] === v ? 'on' : ''}" data-a="neCar" data-c="${c}" data-v="${v}">${v ? '+' + v : '0'}</button>`).join('')}</div>`).join('') + '<p class="muted">Un +2, un +1 e uno 0.</p>';
+  else body = `<div class="chips">${d.ops.map(o => `<button class="chip ${NE[d.k] === o ? 'on' : ''}" data-a="ne" data-k="${d.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <label>Oppure inventalo</label><input id="neTxt" value="${esc(d.ops.includes(NE[d.k]) ? '' : NE[d.k] || '')}" placeholder="Scrivi qui">`;
+  return topBar(`Nuovo eroe · ${i + 1}/${DOMANDE.length}`) + `<div class="wrap"><h2>${esc(d.q)}</h2>${body}
+    <button class="btn p" data-a="neNext">${i === DOMANDE.length - 1 ? 'Crea l\'eroe ✨' : 'Avanti →'}</button></div>`;
+};
+
+S.eroe = a => {
+  const e = DB.eroi.find(x => x.id === a.id); if(!e) return topBar('Eroe') + '<div class="wrap">Eroe non trovato</div>';
+  const l = livelloDa(e.medaglie), c = classe(e);
+  return topBar(e.nome) + `<div class="wrap">
+    <div class="card"><h3>${esc(c.nome)}</h3><div class="muted">${esc(e.creatura)} · classe vera: ${esc(c.vera)}</div>
+      <p><b>Livello ${l}</b> · ${titoloDa(l)} · ${e.medaglie}/34 medaglie</p>
+      <p>Forza +${e.car.Forza} · Furbizia +${e.car.Furbizia} · Fantasia +${e.car.Fantasia}</p>
+      <p>❤️ ${cuoriMax(e)} cuori · ⭐ ${e.stelline || 0} stelline</p>
+      <p><b>Potere:</b> ${esc(c.potere)}${l >= 5 ? ' (2 volte per scena)' : ''}</p>
+      <p><b>Compagno:</b> ${esc(e.compagno)}<br><b>Urlo:</b> ${esc(e.urlo)}<br><b>Paura:</b> ${esc(e.paura)}<br><b>Sogno:</b> ${esc(e.sogno)}</p>
+      <p><b>Tesori:</b> ${(e.tesori || []).map(esc).join(', ') || 'nessuno'}</p></div>
+    <button class="btn" data-a="delEroe" data-id="${e.id}">🗑️ Elimina eroe</button>
+  </div>`;
+};
+
+// ---------- master ----------
+function scalaGrinta(f, n){ let g = f.grinta; if(f.boss) g += Math.max(0, n - 4); return g }
+function preparaPartita(avv){
+  const eroi = NP.eroi.map(id => DB.eroi.find(e => e.id === id)).filter(Boolean);
+  const scene = avv.scene.filter(s => s.in.includes(NP.durata));
+  // momenti personali: la paura di ogni eroe compare in una scena centrale, il sogno nella festa
+  const centrali = scene.filter(s => !['gancio','festa'].includes(s.tipo));
+  const momenti = {};
+  eroi.forEach((e, i) => {
+    const s = centrali.length ? centrali[i % centrali.length] : scene[0];
+    (momenti[scene.indexOf(s)] = momenti[scene.indexOf(s)] || []).push(`${e.nome} incontra ${e.paura}: descrivilo in modo buffo e dagli una stellina se lo affronta.`);
+    (momenti[scene.length - 1] = momenti[scene.length - 1] || []).push(`${e.nome} si avvicina al suo sogno: ${e.sogno}. Raccontalo nella festa!`);
+  });
+  const n = eroi.length;
+  DB.partita = {id:uid(), avv:avv.id, titolo:avv.titolo, durata:NP.durata, regole:NP.regole, campagna:NP.campagna || null,
+    eroi:eroi.map(e => e.id), scena:0, momenti, inizio:Date.now(),
+    grinta:scene.map(s => (s.avversari || []).map(f => scalaGrinta(f, n))), stelline:Object.fromEntries(eroi.map(e => [e.id, 0])),
+    quest:0, principale:false};
+  save();
+}
+function partitaScene(){ const p = DB.partita, a = AVVENTURE.find(x => x.id === p.avv); return {p, a, scene:a.scene.filter(s => s.in.includes(p.durata))} }
+
+function mappaSvg(scene, attiva){
+  const W = 340, rowH = 64, H = scene.length * rowH + 10;
+  let g = '';
+  scene.forEach((s, i) => {
+    const y = 10 + i * rowH, x = 70, col = s.tipo === 'boss' ? '#C8433B' : s.tipo === 'enigma' ? '#C99A3A' : s.tipo === 'festa' ? '#FF8A3D' : '#0F5D5C';
+    if(i < scene.length - 1) g += `<line x1="${x + 100}" y1="${y + 40}" x2="${x + 100}" y2="${y + rowH}" stroke="#7A6A58" stroke-width="3"/>`;
+    g += `<rect x="${x}" y="${y}" width="200" height="40" rx="12" fill="${i === attiva ? col : '#FFFAF0'}" stroke="${col}" stroke-width="3"/>
+      <text x="${x + 100}" y="${y + 17}" text-anchor="middle" font-size="11" fill="${i === attiva ? '#fff' : '#7A6A58'}" font-family="Fredoka">${esc(TIPI_SCENA[s.tipo])}</text>
+      <text x="${x + 100}" y="${y + 32}" text-anchor="middle" font-size="13" font-weight="600" fill="${i === attiva ? '#fff' : '#2B2118'}" font-family="Fredoka">${esc(s.titolo.length > 28 ? s.titolo.slice(0, 27) + '…' : s.titolo)}</text>`;
+    if(s.pianoB) g += `<line x1="${x + 200}" y1="${y + 20}" x2="${x + 222}" y2="${y + 20}" stroke="#7A6A58" stroke-dasharray="3 3"/><text x="${x + 226}" y="${y + 24}" font-size="11" fill="#7A6A58" font-family="Fredoka">piano B</text>`;
+    g += `<text x="${x - 12}" y="${y + 26}" text-anchor="end" font-size="14" font-weight="700" fill="#7A6A58" font-family="Fredoka">${i + 1}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+S.master = () => {
+  if(!DB.partita) return topBar('Partita') + '<div class="wrap">Nessuna partita in corso.</div>';
+  const {p, a, scene} = partitaScene(), i = p.scena, s = scene[i];
+  const eroi = p.eroi.map(id => DB.eroi.find(e => e.id === id)).filter(Boolean);
+  const avanz = p.regole === 'avanzate', ultima = i === scene.length - 1;
+  const prove = (s.prove || []).map(pr => `<li>${esc(pr.cosa)}: d20 + ${esc(avanz ? carAvanzata(pr.car) : pr.car)} contro <b>${pr.diff}</b></li>`).join('');
+  const foes = (s.avversari || []).map((f, k) => {
+    const v = p.grinta[i][k], max = scalaGrinta(f, eroi.length);
+    return `<div class="foe"><b>${esc(f.nome)}<span class="mano">Diff. ${f.diff} · ${esc(f.buffo)}</span><span class="gr">${Array.from({length:Math.max(max, v)}, (_, j) => `<i class="${j < v ? '' : 'e'}"></i>`).join('')}</span></b>
+      <div class="cnt"><button data-a="grinta" data-k="${k}" data-v="-1">−</button><button data-a="grinta" data-k="${k}" data-v="1">+</button></div></div>`;
+  }).join('');
+  const mom = (p.momenti[i] || []).map(m => `<li>${esc(m)}</li>`).join('');
+  return `<div class="top"><span class="rib"></span><button class="back" data-a="back" aria-label="Indietro">←</button><span style="flex:1;font:italic 17px Fell;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.titolo)}</span><button class="btn sm" style="margin:0" data-a="mappa">🗺️ Mappa</button></div>
+  <div class="wrap withfoot">
+    <div class="capn">~ Capitolo ${ROMANI(i + 1)} ~</div>
+    <h2 style="font-size:27px">${esc(s.titolo)}</h2>
+    <span class="tag">${esc(TIPI_SCENA[s.tipo])}${foes ? ' · Grinta' : ''}</span>
+    <div class="orn">❦</div>
+    <p class="say">${esc(s.leggi)}</p>
+    ${s.succede ? `<p class="mano">✎ ${esc(s.succede)}</p>` : ''}
+    ${prove ? `<div class="card box"><span class="lbl">Prove</span><ul>${prove}</ul></div>` : ''}
+    ${s.enigma ? `<div class="card box"><span class="lbl">Enigma</span><p style="font:italic 19px/1.3 Fell;margin:4px 0">${esc(s.enigma.domanda)}</p><details><summary>Indizi (uno ogni due minuti)</summary><ol class="mano">${s.enigma.indizi.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details><details><summary>Risposta</summary><p><b>${esc(s.enigma.risposta)}</b></p></details></div>` : ''}
+    ${foes ? `<div class="card box"><span class="lbl">Bestiario</span>${foes}<p class="mano" style="font-size:15px;margin:6px 0 0">Ogni successo toglie Grinta: colpi (1, o 2 con 5-6 al d6) e sfide pazze.${avanz ? ' Con le regole avanzate usa CA e PF dal regolamento.' : ''}</p></div>` : ''}
+    ${mom ? `<div class="card box"><span class="lbl">Momenti dei ragazzi</span><ul class="mano">${mom}</ul></div>` : ''}
+    ${s.tesoro ? `<div class="card box"><span class="lbl">Tesoro</span><p style="margin:4px 0">🎁 ${esc(s.tesoro)}</p></div>` : ''}
+    ${s.pianoB ? `<div class="note"><b>Piano B del Master</b>${esc(s.pianoB)}</div>` : ''}
+    <div class="chips" style="margin-top:16px">${foes ? '<button class="chip" style="background:#E4DBFF" data-a="pazza">🤪 Sfida pazza</button>' : ''}<button class="chip" style="background:#C9F0EC" data-a="caos">🌀 Caos</button></div>
+    <div class="card box"><span class="lbl">Stelline</span>${eroi.map(e => `<div class="foe"><b>${esc(e.nome)}</b><div class="cnt"><button data-a="stella" data-id="${e.id}" data-v="-1">−</button><span class="stars">⭐${p.stelline[e.id] || 0}</span><button data-a="stella" data-id="${e.id}" data-v="1">+</button></div></div>`).join('')}</div>
+    <button class="btn link" data-a="abbandona">Chiudi la partita senza salvare</button>
+  </div>
+  <button class="dice" data-a="dadi" aria-label="Tira i dadi"><img src="assets/img/drago_d20.png" alt=""><span>Tira!</span></button>
+  <div class="pfoot">${i > 0 ? '<button class="prev" data-a="scena" data-v="-1">‹ pagina prima</button>' : ''}<div class="pnum">— ${i + 1} di ${scene.length} —</div>
+    ${ultima ? '<button class="curl end" data-a="go" data-s="fine">Fine!<br>Medaglie ›</button>' : '<button class="curl" data-a="scena" data-v="1">Volta<br>pagina ›</button>'}</div>`;
+};
+const carAvanzata = c => ({Forza:'FOR', Furbizia:'DES', Fantasia:'CAR'}[c] || c);
+
+S.fine = () => {
+  const {p} = partitaScene();
+  const eroi = p.eroi.map(id => DB.eroi.find(e => e.id === id)).filter(Boolean);
+  return topBar('Medaglie') + `<div class="wrap">
+    <div class="card"><p>Ogni eroe prende <b>1 medaglia</b> per aver partecipato.</p>
+      <label><input type="checkbox" id="fPrinc" style="width:auto" ${p.principale ? 'checked' : ''}> Missione principale completata (+1 a tutti)</label>
+      <label>Quest secondarie completate (+1 a tutti per ognuna)</label>
+      <div class="cnt"><button data-a="quest" data-v="-1">−</button><span>${p.quest}</span><button data-a="quest" data-v="1">+</button></div></div>
+    <div class="card"><h3>Chi ha giocato</h3>${eroi.map(e => `<p>${esc(e.nome)}: liv. ${livelloDa(e.medaglie)}, ⭐ ${p.stelline[e.id] || 0} stelline guadagnate</p>`).join('')}</div>
+    <button class="btn o" data-a="chiudi">🏆 Assegna e salva</button></div>`;
+};
+
+// ---------- campagne ----------
+S.campagne = () => topBar('Campagne') + `<div class="wrap">
+  <div class="card"><label>Nuova campagna</label><input id="cNome" placeholder="Es. Le avventure del Regno Ranocchio"><button class="btn p" data-a="nuovaCamp">Crea</button></div>
+  ${DB.campagne.map(c => `<div class="card"><h3>${esc(c.nome)}</h3><p class="muted">${c.sessioni.length} sessioni</p>
+    ${c.sessioni.slice().reverse().map(s => `<div class="foe"><b>${esc(s.titolo)}<br><span class="muted">${new Date(s.data).toLocaleDateString('it-IT')} · ${esc(s.eroi.join(', '))}</span></b><span>+${s.medaglie} 🏅</span></div>`).join('')}</div>`).join('')}
+</div>`;
+
+S.libreria = () => topBar('Avventure') + `<div class="wrap">${AVVENTURE.map(a => `<div class="card"><h3>${a.icona} ${esc(a.titolo)}</h3><p>${esc(a.trama)}</p><p class="muted">Cattivo: ${esc(a.cattivo)} · ${esc(a.luogo)}</p>
+  <details><summary>Le scene</summary><ol>${a.scene.map(s => `<li>${esc(s.titolo)} <span class="tag">${esc(TIPI_SCENA[s.tipo])}</span> <span class="tag">${s.in.split('').map(k => DURATE[k].nome).join(', ')}</span></li>`).join('')}</ol></details></div>`).join('')}</div>`;
+
+S.regole = () => topBar('Regole rapide') + `<div class="wrap">
+  <div class="card"><h3>La prova</h3><p>d20 + caratteristica contro la difficoltà: <b>8</b> facile, <b>12</b> normale, <b>16</b> difficile. 20 = Colpo Leggendario, 1 = Pasticcio Comico.</p></div>
+  <div class="card"><h3>Il d6</h3><p>Danni (1, o 2 con 5-6), Aiutino di un amico (+d6 una volta per scena), Tabella del Caos.</p></div>
+  <div class="card"><h3>Grinta</h3><p>Gli avversari hanno la Grinta: la abbassa qualsiasi successo, spada o sfida pazza. Vinti menando scappano, vinti ridendo diventano amici.</p></div>
+  <div class="card"><h3>Cuori e stelline</h3><p>5 cuori, a zero si sviene in modo buffo e si torna al turno dopo. Una stellina = ritirare un dado o +5.</p></div>
+  <div class="card"><h3>Livelli</h3><p>Medaglie: ${LIVELLI.map((m, i) => `liv. ${i + 1} a ${m}`).join(' · ')}.</p></div>
+  <p class="muted">Il regolamento completo, con il livello avanzato, è nel documento del progetto.</p></div>`;
+
+S.impostazioni = () => topBar('Impostazioni') + `<div class="wrap">
+  <div class="card"><h3>Aggiornamenti</h3><p>Versione installata: v${VERSION}${UPD.remote ? `, disponibile la v${esc(UPD.remote)}` : ''}</p>
+    <button class="btn ${UPD.remote ? 'p' : ''}" data-a="ver">${UPD.remote ? 'Aggiorna ora' : 'Verifica aggiornamenti'}</button>
+    <button class="btn" data-a="scaricaApp">⬇️ Scarica l'app</button></div>
+  <div class="card"><h3>Stampante termica</h3><p class="muted">Stampa di mostri, PNG e oggetti sulla NetumScan: in arrivo nella prossima versione.</p></div>
+  <div class="card"><h3>Avventure con l'AI</h3><p class="muted">In arrivo: avventure nuove generate su misura per il gruppo.</p></div>
+  <div class="card"><h3>Dati</h3><button class="btn" data-a="esporta">💾 Copia un backup dei dati</button></div>
+</div>`;
+
+function render(){
+  const c = cur(); if(!c) return;
+  const f = S[c.screen] || S.home;
+  document.body.className = document.documentElement.className = c.screen === 'home' ? 'cover' : 'page';
+  $('#app').innerHTML = f(c.args);
+  window.scrollTo(0, 0);
+}
+
+/* ===================== AZIONI ===================== */
+function dadiOv(res){
+  openOv(`<h2>Tira i dadi</h2><img class="dpeek" src="assets/img/drago_d20.png" alt=""><div class="dmed">${res ? `<div class="big">${res}</div>` : '<div class="mano" style="position:relative;text-align:center">Scegli un dado</div>'}</div><div class="grid2">
+    <button class="btn p" data-a="tira" data-v="20">Tira d20</button><button class="btn o" data-a="tira" data-v="6">Tira d6</button></div>
+    <button class="btn" data-a="chiudiOv">Chiudi</button>`);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if(!t) return;
+  const a = t.dataset.a, d = t.dataset;
+  switch(a){
+    case 'back': back(); break;
+    case 'go': go(d.s, {id:d.id}); break;
+    case 'nuova': NP = {durata:'C', regole:'base', campagna:'', eroi:[]}; go('nuova'); break;
+    case 'np': NP[d.k] = d.v; render(); break;
+    case 'npEroe': NP.eroi = NP.eroi.includes(d.id) ? NP.eroi.filter(x => x !== d.id) : NP.eroi.concat(d.id); render(); break;
+    case 'creaEroe': NE = {step:0, car:{}}; go('creaEroe'); break;
+    case 'ne': NE[d.k] = d.v; const tx = $('#neTxt'); if(tx) tx.value = ''; render(); break;
+    case 'neCar': { const v = +d.v; Object.keys(NE.car).forEach(k => { if(NE.car[k] === v) delete NE.car[k] }); NE.car[d.c] = v; render(); break }
+    case 'neNext': {
+      const q = DOMANDE[NE.step], tx = $('#neTxt');
+      if(tx && tx.value.trim()) NE[q.k] = tx.value.trim();
+      if(q.tipo === 'car' && Object.keys(NE.car).length < 3) return toast('Scegli un valore per tutte e tre');
+      if(q.tipo !== 'car' && !NE[q.k]) return toast('Scegli o scrivi qualcosa');
+      if(NE.step < DOMANDE.length - 1){ NE.step++; render(); break }
+      const eroe = {id:uid(), classe:NE.classe, creatura:NE.creatura, nome:NE.nome, compagno:NE.compagno, urlo:NE.urlo, paura:NE.paura, sogno:NE.sogno, car:NE.car, medaglie:0, stelline:0, tesori:[]};
+      DB.eroi.push(eroe); if(NP) NP.eroi.push(eroe.id); save(); toast(`${eroe.nome} è pronto all'avventura!`); history.back(); break;
+    }
+    case 'delEroe': if(confirmTwice(t)){ DB.eroi = DB.eroi.filter(x => x.id !== d.id); save(); history.back() } break;
+    case 'scegliAvv': if(NP.eroi.length) go('scegli'); break;
+    case 'sorpresa': preparaPartita(pick(AVVENTURE)); go('master'); break;
+    case 'avvia': preparaPartita(AVVENTURE.find(x => x.id === d.id)); go('master'); break;
+    case 'scena': { const {scene} = partitaScene(); DB.partita.scena = Math.max(0, Math.min(scene.length - 1, DB.partita.scena + +d.v)); save(); render(); break }
+    case 'grinta': { const g = DB.partita.grinta[DB.partita.scena]; g[+d.k] = Math.max(0, g[+d.k] + +d.v); save(); render(); if(g[+d.k] === 0) toast('Grinta a zero: sfida vinta! 🎉'); break }
+    case 'stella': DB.partita.stelline[d.id] = Math.max(0, (DB.partita.stelline[d.id] || 0) + +d.v); save(); render(); break;
+    case 'pazza': { const r = rnd(6); toast(`d6 = ${r + 1}: ${SFIDE_PAZZE[r]}`, 3500); break }
+    case 'caos': { const r = rnd(6); toast(`d6 = ${r + 1}: ${CAOS[r]}`, 4000); break }
+    case 'dadi': dadiOv(); break;
+    case 'mappa': { const {scene} = partitaScene(); openOv(`<h2>Mappa dell'avventura</h2><div class="map">${mappaSvg(scene, DB.partita.scena)}</div><p class="mano">Una traccia, non un binario: se i ragazzi prendono un'altra strada, usa il piano B e torna sulla scena dopo.</p><button class="btn" data-a="chiudiOv">Chiudi</button>`); break }
+    case 'tira': { const n = +d.v, r = rnd(n) + 1; dadiOv(n === 20 && r === 20 ? '20 ✨' : n === 20 && r === 1 ? '1 🙈' : r); if(navigator.vibrate) navigator.vibrate(30); break }
+    case 'chiudiOv': closeOv(); break;
+    case 'quest': DB.partita.quest = Math.max(0, DB.partita.quest + +d.v); save(); render(); break;
+    case 'chiudi': {
+      const p = DB.partita; p.principale = !!($('#fPrinc') && $('#fPrinc').checked);
+      const med = 1 + (p.principale ? 1 : 0) + p.quest, nomi = [];
+      p.eroi.forEach(id => { const e = DB.eroi.find(x => x.id === id); if(!e) return; const prima = livelloDa(e.medaglie); e.medaglie = Math.min(34, e.medaglie + med); e.stelline = (e.stelline || 0) + (p.stelline[id] || 0); nomi.push(e.nome); if(livelloDa(e.medaglie) > prima) toast(`${e.nome} sale al livello ${livelloDa(e.medaglie)}! 🎉`, 3500) });
+      if(p.campagna){ const c = DB.campagne.find(x => x.id === p.campagna); if(c) c.sessioni.push({titolo:p.titolo, data:Date.now(), eroi:nomi, medaglie:med}) }
+      DB.partita = null; save(); goHome(); break;
+    }
+    case 'abbandona': if(confirmTwice(t)){ DB.partita = null; save(); goHome() } break;
+    case 'nuovaCamp': { const n = ($('#cNome').value || '').trim(); if(!n) return toast('Dai un nome alla campagna'); DB.campagne.push({id:uid(), nome:n, sessioni:[]}); save(); render(); break }
+    case 'ver': UPD.remote ? applyUpdate() : checkUpdate(true); break;
+    case 'scaricaApp': if(window.APP_REPO) location.href = `https://github.com/${window.APP_REPO}/releases/latest`; else toast('Link non disponibile in questa versione'); break;
+    case 'esporta': copia(JSON.stringify(DB)); break;
+  }
+});
+function confirmTwice(btn){ if(btn.dataset.ok){ return true } btn.dataset.ok = 1; const o = btn.textContent; btn.textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { btn.textContent = o; delete btn.dataset.ok }, 3000); return false }
+async function copia(t){ try{ await navigator.clipboard.writeText(t); toast('Backup copiato negli appunti') }catch(e){ toast('Non riesco a copiare') } }
+
+/* ===================== AGGIORNAMENTI ===================== */
+// Prima provo ad aggiornare solo la pagina (pochi kB, niente file sul telefono).
+// Se cambia la parte nativa scarico l'APK nella cache privata dell'app con il modulo Updater, poi apro l'installatore.
+const UPD = {remote:null, html:null, native:false};
+const cmpVer = (a, b) => { a = a.split('.'); b = b.split('.'); for(let i = 0; i < 3; i++){ const d = (+a[i] || 0) - (+b[i] || 0); if(d) return d } return 0 };
+const fetchT = (u, o, ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms || 10000); return fetch(u, Object.assign({signal:c.signal}, o)) };
+async function checkUpdate(manual){
+  if(!window.APP_REPO){ if(manual) toast('Aggiornamenti disponibili solo nell\'app installata'); return }
+  if(manual) toast('Verifico gli aggiornamenti…');
+  const ch = window.APP_CHANNEL;
+  let tag = '', h = '', fase = 'rete';
+  try{
+    if(ch){
+      // versione di prova: la versione nuova è quella sul branch, l'APK è nella sua pre-release
+      const hr = await fetchT(`https://raw.githubusercontent.com/${window.APP_REPO}/${ch}/index.html?t=${Date.now()}`, {cache:'no-store'}, 30000);
+      fase = 'risposta'; if(!hr.ok) throw new Error('http ' + hr.status);
+      h = await hr.text(); tag = ((h.match(/var APPV = '([\d.]+)'/) || [])[1]) || '';
+    } else {
+      const r = await fetchT(`https://api.github.com/repos/${window.APP_REPO}/releases/latest`, {cache:'no-store'});
+      fase = 'risposta';
+      if(r.status === 404){ UPD.remote = null; if(manual) toast('Hai già l\'ultima versione'); return }
+      if(!r.ok) throw new Error('http ' + r.status);
+      tag = ((await r.json()).tag_name || '').replace(/^v/, '');
+      if(tag && cmpVer(tag, VERSION) > 0){
+        const hr = await fetchT(`https://raw.githubusercontent.com/${window.APP_REPO}/v${tag}/index.html`, {cache:'no-store'}, 30000);
+        h = hr.ok ? await hr.text() : '';
+      }
+    }
+    if(!tag) throw new Error('versione illeggibile');
+    UPD.html = null; UPD.native = false;
+    if(cmpVer(tag, VERSION) > 0){
+      const hv = h.match(/var APPV = '([\d.]+)', APPN = (\d+)/) || [];
+      if(/<\/html>\s*$/.test(h) && hv[1] === tag && +hv[2] <= window.BUNDLEN) UPD.html = h; else UPD.native = true;
+    }
+    UPD.remote = cmpVer(tag, VERSION) > 0 ? tag : null;
+    if(manual) toast(UPD.remote ? 'Disponibile la versione ' + UPD.remote : 'Hai già l\'ultima versione');
+    if(cur() && ['home','impostazioni'].includes(cur().screen)) render();
+  }catch(e){ if(manual) toast(fase === 'rete' ? 'Non riesco a collegarmi: controlla la connessione' : 'Il server degli aggiornamenti non risponde bene, riprova tra poco', 3500) }
+}
+async function applyUpdate(){
+  if(UPD.html){
+    try{ localStorage.setItem('dd-live', UPD.html); localStorage.setItem('dd-livever', UPD.remote); localStorage.setItem('dd-liven', String(window.BUNDLEN)); localStorage.removeItem('dd-liveok'); toast('Aggiorno…'); setTimeout(() => location.reload(), 400); return }catch(e){}
+  }
+  if(!(NATIVE && P.Updater)){ toast('Scarica la nuova versione dalla pagina dell\'app'); return }
+  const url = window.APP_CHANNEL ? `https://github.com/${window.APP_REPO}/releases/download/prova-${window.APP_CHANNEL}/DraghettiEDadini.apk` : `https://github.com/${window.APP_REPO}/releases/download/v${UPD.remote}/DraghettiEDadini.apk`;
+  openOv(`<h2>Aggiornamento v${esc(UPD.remote)}</h2><p>Scarico la nuova versione…</p><div class="bar"><i id="upBar"></i></div><p class="muted" id="upTxt">0%</p><button class="btn" data-a="annullaUp">Annulla</button>`);
+  const l = await P.Updater.addListener('progress', p => { const b = $('#upBar'), t = $('#upTxt'); if(b && p.pct >= 0) b.style.width = p.pct + '%'; if(t) t.textContent = p.pct >= 0 ? p.pct + '%' : Math.round(p.done / 1e6) + ' MB' });
+  try{ await P.Updater.download({url}); closeOv(); const r = await P.Updater.install(); if(r && r.needsPermission) toast('Consenti l\'installazione di app da questa fonte, poi tocca di nuovo Aggiorna', 5000) }
+  catch(e){ closeOv(); if(!/annullato/.test(String(e && e.message))) toast('Aggiornamento non riuscito: riprova più tardi', 3500) }
+  finally{ l && l.remove && l.remove() }
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-a="annullaUp"]') && P.Updater){ P.Updater.cancel(); closeOv() } });
+
+/* ===================== AVVIO ===================== */
+(function(){
+  const fail = localStorage.getItem('dd-livefail');
+  if(fail){ localStorage.removeItem('dd-livefail'); setTimeout(() => toast('La v' + fail + ' non è partita: torno alla versione installata', 4000), 900) }
+  const last = localStorage.getItem('dd-lastver');
+  if(last && last !== VERSION) setTimeout(() => toast('Aggiornata alla versione ' + VERSION, 3000), 800);
+  try{ localStorage.setItem('dd-lastver', VERSION) }catch(e){}
+  if(window.__LIVE) localStorage.setItem('dd-liveok', '1');
+})();
+function chiudiSplash(){ const sp = document.getElementById('splash'); if(!sp || sp.classList.contains('via')) return false; sp.classList.add('via'); setTimeout(() => sp.remove(), 320); return true }
+(function(){ const sp = document.getElementById('splash'); if(!sp) return;
+  if(window.__LIVE && sessionStorage.getItem('dd-splash')){ sp.remove(); return }  // niente doppia animazione dopo un aggiornamento al volo
+  try{ sessionStorage.setItem('dd-splash', '1') }catch(e){}
+  sp.addEventListener('click', chiudiSplash);
+  const num = document.getElementById('spNum'), t0 = Date.now();
+  const giro = setInterval(() => { if(!num) return clearInterval(giro); if(Date.now() - t0 > 1350){ num.textContent = '20'; return clearInterval(giro) } let n; do{ n = 1 + Math.floor(Math.random() * 19) }while(n === +num.textContent); num.textContent = n }, 90);
+  sp.addEventListener('animationend', e => { if(e.target === sp) sp.remove() });
+  setTimeout(() => { const s = document.getElementById('splash'); if(s) s.remove() }, 4200);
+})();
+stack = [{screen:'home', args:{}}]; history.replaceState({n:1}, '');
+render();
+setTimeout(() => checkUpdate(false), 2500);
+</script>
+</body>
+</html>
