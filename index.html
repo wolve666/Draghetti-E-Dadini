@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 // versione di questa pagina e della parte nativa (APPN sale solo quando cambia il codice Java)
-var APPV = '0.3.0', APPN = 1;
+var APPV = '0.3.1', APPN = 1;
 // aggiornamento in app: se è stata scaricata una pagina più nuova e compatibile, parte quella
 (function(){
   if(window.__LIVE) return;
@@ -47,7 +47,8 @@ body{padding-top:var(--sa-t);padding-bottom:calc(var(--sa-b) + 24px);min-height:
 /* bordo delle pagine a destra e ombra della rilegatura a sinistra */
 body.page::before{content:"";position:fixed;left:0;top:0;bottom:0;width:16px;background:linear-gradient(90deg,#0000001a,transparent);pointer-events:none;z-index:1}
 body.page::after{content:"";position:fixed;right:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(90deg,#E7D7B3 0 1px,var(--paper) 1px 3px);pointer-events:none;z-index:1}
-body.cover{background:radial-gradient(130% 70% at 30% 0%,#1F8A86,#0F5D5C 55%,#0A4142) fixed;min-height:100vh}
+html.cover{background:#0A4142}
+body.cover{background:radial-gradient(130% 70% at 30% 0%,#1F8A86,#0F5D5C 55%,#0A4142);min-height:100vh}
 h1,h2,h3{font-weight:400;margin:.2em 0}
 h1,h2{font-family:"Titolo";letter-spacing:.5px;color:var(--teal-d)} h1{font-size:28px} h2{font-size:24px;line-height:1.05}
 h3{font:italic 19px "Fell";color:#C96A1F;margin:.1em 0 .3em}
@@ -131,7 +132,7 @@ details summary{font:italic 17px "Fell";color:var(--teal-d);cursor:pointer;paddi
 .mark .goi{margin-left:auto;font:italic 16px "Fell";color:var(--teal-d);white-space:nowrap}
 .ipg .end{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px}
 .ipg .end img{width:92px}
-.newb{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;background:linear-gradient(#FFB15A,var(--orange));color:#fff;font:18px "Titolo";letter-spacing:.5px;padding:14px 22px;border-radius:16px;border:0;box-shadow:0 5px 0 var(--orange-d),0 12px 20px #0007}
+.newb{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;background:linear-gradient(#FFB15A,var(--orange));color:#fff;font:18px "Titolo";letter-spacing:.5px;padding:14px 22px;border-radius:16px;border:0;box-shadow:0 5px 0 var(--orange-d),0 12px 20px #0007;white-space:nowrap;font-size:clamp(14px,4.4vw,18px);max-width:100%}
 .seal{width:30px;height:30px;border-radius:50%;background:radial-gradient(#E0473F,#A82222);box-shadow:inset 0 0 0 3px #c33,0 2px 0 #6b1010;display:grid;place-items:center;font-size:14px;color:#FFD7CF}
 /* finestre */
 .ov{position:fixed;inset:0;background:#0A2E2Ecc;z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -1607,7 +1608,7 @@ S.impostazioni = () => topBar('Impostazioni') + `<div class="wrap">
 function render(){
   const c = cur(); if(!c) return;
   const f = S[c.screen] || S.home;
-  document.body.className = c.screen === 'home' ? 'cover' : 'page';
+  document.body.className = document.documentElement.className = c.screen === 'home' ? 'cover' : 'page';
   $('#app').innerHTML = f(c.args);
   window.scrollTo(0, 0);
 }
